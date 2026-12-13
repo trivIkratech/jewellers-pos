@@ -86,16 +86,16 @@ $csrfToken = generateCSRFToken();
 include __DIR__ . '/../../includes/header.php';
 ?>
 
-<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-stretch align-items-md-center mb-3 mb-md-4 gap-2 gap-md-3">
     <div>
-        <h4 class="mb-1 fw-bold text-dark">System & Shop Settings</h4>
+        <h4 class="mb-1 fw-bold text-dark fs-5 fs-md-4">System &amp; Shop Settings</h4>
         <p class="text-muted fs-sm mb-0">Configure your business credentials, daily bullion market rates, working charges (Amount / %), and billing</p>
     </div>
     <div class="d-flex gap-2">
-        <a href="<?php echo url('modules/settings/metal_rates.php'); ?>" class="btn btn-outline-warning text-dark">
-            <i class="bi bi-clock-history me-1"></i> Rate Change History
+        <a href="<?php echo url('modules/settings/metal_rates.php'); ?>" class="btn btn-outline-warning text-dark flex-fill flex-md-grow-0 text-nowrap">
+            <i class="bi bi-clock-history me-1"></i> Rate History
         </a>
-        <a href="<?php echo url('modules/settings/audit_logs.php'); ?>" class="btn btn-outline-secondary">
+        <a href="<?php echo url('modules/settings/audit_logs.php'); ?>" class="btn btn-outline-secondary flex-fill flex-md-grow-0 text-nowrap">
             <i class="bi bi-shield-check me-1"></i> Audit Trail
         </a>
     </div>
@@ -132,7 +132,7 @@ include __DIR__ . '/../../includes/header.php';
                     <div>
                         <h6 class="mb-0 fw-bold text-dark">
                             <i class="bi bi-lightning-charge-fill text-warning me-2 fs-5"></i>
-                            Daily Bullion Market Rates (दैनिक धातु भाव - ₹ / Gram)
+                            Daily Bullion Market Rates (₹ / Gram)
                         </h6>
                         <small class="text-muted">Live benchmark rates automatically loaded into POS Billing and Inventory valuation</small>
                     </div>
@@ -147,14 +147,14 @@ include __DIR__ . '/../../includes/header.php';
                         <?php endif; ?>
                     </div>
                 </div>
-                <div class="card-body p-4 bg-light bg-opacity-25">
-                    <div class="row g-3 mb-3">
-                        <div class="col-md-4">
+                <div class="card-body p-3 p-md-4 bg-light bg-opacity-25">
+                    <div class="row g-2 g-md-3 mb-3">
+                        <div class="col-12 col-md-4">
                             <label class="form-label fw-semibold fs-sm text-secondary">Effective Rate Date</label>
-                            <input type="date" class="form-control" name="effective_date" value="<?php echo date('Y-m-d'); ?>" required>
+                            <input type="date" class="form-control settings-input" name="effective_date" value="<?php echo date('Y-m-d'); ?>" required>
                         </div>
-                        <div class="col-md-8 d-flex align-items-end">
-                            <p class="text-muted fs-xs mb-2">
+                        <div class="col-12 col-md-8 d-flex align-items-end">
+                            <p class="text-muted fs-xs mb-0 mb-md-2">
                                 <i class="bi bi-info-circle me-1 text-primary"></i> Changing these rates saves a timestamped record in the Bullion Rate Log and immediately updates all new POS billing items.
                             </p>
                         </div>
@@ -162,34 +162,34 @@ include __DIR__ . '/../../includes/header.php';
 
                     <!-- Gold Rates Group -->
                     <div class="p-3 bg-white border rounded-3 mb-3">
-                        <div class="d-flex align-items-center mb-3">
-                            <span class="badge rounded-pill bg-warning text-dark px-3 py-1 me-2 fw-bold">GOLD (सोना)</span>
-                            <span class="text-muted fs-xs">Pure Bullion 24K, Hallmark 22K (916), & Diamond 18K (750)</span>
+                        <div class="d-flex align-items-center flex-wrap gap-2 mb-3">
+                            <span class="badge rounded-pill bg-warning text-dark px-3 py-1 fw-bold">GOLD</span>
+                            <span class="text-muted fs-xs">Pure Bullion 24K, Hallmark 22K (916), &amp; 18K (750)</span>
                         </div>
-                        <div class="row g-3">
-                            <div class="col-md-4">
+                        <div class="row g-2 g-md-3">
+                            <div class="col-12 col-md-4">
                                 <label class="form-label fs-sm fw-bold text-dark">Gold 24K (Pure 999)</label>
                                 <div class="input-group">
                                     <span class="input-group-text bg-light fw-bold">₹</span>
-                                    <input type="number" step="0.01" min="1" class="form-control form-control-lg fw-bold text-dark" name="gold_24k" id="rate_gold_24k" value="<?php echo $currentRates['gold_24k'] ?? 7500; ?>" required oninput="updateWorkingChargesPreview()">
+                                    <input type="number" step="0.01" min="1" inputmode="decimal" class="form-control form-control-lg fw-bold text-dark settings-input" name="gold_24k" id="rate_gold_24k" value="<?php echo $currentRates['gold_24k'] ?? 7500; ?>" required oninput="updateWorkingChargesPreview()">
                                     <span class="input-group-text bg-light fs-xs text-muted">/ g</span>
                                 </div>
                                 <small class="text-muted fs-xs">Benchmark pure bullion rate</small>
                             </div>
-                            <div class="col-md-4">
+                            <div class="col-12 col-md-4">
                                 <label class="form-label fs-sm fw-bold text-warning-emphasis">Gold 22K (Hallmark 916)</label>
                                 <div class="input-group">
                                     <span class="input-group-text bg-warning-subtle fw-bold text-dark">₹</span>
-                                    <input type="number" step="0.01" min="1" class="form-control form-control-lg fw-bold text-dark border-warning" name="gold_22k" id="rate_gold_22k" value="<?php echo $currentRates['gold_22k'] ?? 6900; ?>" required oninput="updateWorkingChargesPreview()">
+                                    <input type="number" step="0.01" min="1" inputmode="decimal" class="form-control form-control-lg fw-bold text-dark border-warning settings-input" name="gold_22k" id="rate_gold_22k" value="<?php echo $currentRates['gold_22k'] ?? 6900; ?>" required oninput="updateWorkingChargesPreview()">
                                     <span class="input-group-text bg-warning-subtle fs-xs text-dark">/ g</span>
                                 </div>
                                 <small class="text-muted fs-xs">Standard jewellery making rate</small>
                             </div>
-                            <div class="col-md-4">
+                            <div class="col-12 col-md-4">
                                 <label class="form-label fs-sm fw-bold text-dark">Gold 18K (Jewellery 750)</label>
                                 <div class="input-group">
                                     <span class="input-group-text bg-light fw-bold">₹</span>
-                                    <input type="number" step="0.01" min="1" class="form-control form-control-lg fw-bold text-dark" name="gold_18k" id="rate_gold_18k" value="<?php echo $currentRates['gold_18k'] ?? 5625; ?>" required oninput="updateWorkingChargesPreview()">
+                                    <input type="number" step="0.01" min="1" inputmode="decimal" class="form-control form-control-lg fw-bold text-dark settings-input" name="gold_18k" id="rate_gold_18k" value="<?php echo $currentRates['gold_18k'] ?? 5625; ?>" required oninput="updateWorkingChargesPreview()">
                                     <span class="input-group-text bg-light fs-xs text-muted">/ g</span>
                                 </div>
                                 <small class="text-muted fs-xs">Diamond studded jewellery base</small>
@@ -198,44 +198,44 @@ include __DIR__ . '/../../includes/header.php';
                     </div>
 
                     <!-- Silver & Platinum Rates Group -->
-                    <div class="row g-3">
-                        <div class="col-md-7">
+                    <div class="row g-2 g-md-3">
+                        <div class="col-12 col-md-7">
                             <div class="p-3 bg-white border rounded-3 h-100">
-                                <div class="d-flex align-items-center mb-3">
-                                    <span class="badge rounded-pill bg-secondary text-white px-3 py-1 me-2 fw-bold">SILVER (चांदी)</span>
-                                    <span class="text-muted fs-xs">Pure 999 & Sterling 925</span>
+                                <div class="d-flex align-items-center flex-wrap gap-2 mb-3">
+                                    <span class="badge rounded-pill bg-secondary text-white px-3 py-1 fw-bold">SILVER</span>
+                                    <span class="text-muted fs-xs">Pure 999 &amp; Sterling 925</span>
                                 </div>
                                 <div class="row g-2">
                                     <div class="col-6">
-                                        <label class="form-label fs-sm fw-semibold">Silver 999 (Pure)</label>
+                                        <label class="form-label fs-sm fw-semibold">Silver 999</label>
                                         <div class="input-group">
-                                            <span class="input-group-text bg-light fw-bold">₹</span>
-                                            <input type="number" step="0.01" min="1" class="form-control fw-bold" name="silver_999" id="rate_silver_999" value="<?php echo $currentRates['silver_999'] ?? 95; ?>" required oninput="updateWorkingChargesPreview()">
-                                            <span class="input-group-text bg-light fs-xs text-muted">/ g</span>
+                                            <span class="input-group-text bg-light fw-bold px-2">₹</span>
+                                            <input type="number" step="0.01" min="1" inputmode="decimal" class="form-control fw-bold settings-input" name="silver_999" id="rate_silver_999" value="<?php echo $currentRates['silver_999'] ?? 95; ?>" required oninput="updateWorkingChargesPreview()">
+                                            <span class="input-group-text bg-light fs-xs text-muted px-2">/ g</span>
                                         </div>
                                     </div>
                                     <div class="col-6">
-                                        <label class="form-label fs-sm fw-semibold">Silver 925 (Sterling)</label>
+                                        <label class="form-label fs-sm fw-semibold">Silver 925</label>
                                         <div class="input-group">
-                                            <span class="input-group-text bg-light fw-bold">₹</span>
-                                            <input type="number" step="0.01" min="1" class="form-control fw-bold" name="silver_925" id="rate_silver_925" value="<?php echo $currentRates['silver_925'] ?? 88; ?>" required oninput="updateWorkingChargesPreview()">
-                                            <span class="input-group-text bg-light fs-xs text-muted">/ g</span>
+                                            <span class="input-group-text bg-light fw-bold px-2">₹</span>
+                                            <input type="number" step="0.01" min="1" inputmode="decimal" class="form-control fw-bold settings-input" name="silver_925" id="rate_silver_925" value="<?php echo $currentRates['silver_925'] ?? 88; ?>" required oninput="updateWorkingChargesPreview()">
+                                            <span class="input-group-text bg-light fs-xs text-muted px-2">/ g</span>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                        <div class="col-md-5">
+                        <div class="col-12 col-md-5">
                             <div class="p-3 bg-white border rounded-3 h-100">
-                                <div class="d-flex align-items-center mb-3">
-                                    <span class="badge rounded-pill bg-info text-dark px-3 py-1 me-2 fw-bold">PLATINUM (प्लैटिनम)</span>
+                                <div class="d-flex align-items-center flex-wrap gap-2 mb-3">
+                                    <span class="badge rounded-pill bg-info text-dark px-3 py-1 fw-bold">PLATINUM</span>
                                     <span class="text-muted fs-xs">950 Purity</span>
                                 </div>
                                 <div>
                                     <label class="form-label fs-sm fw-semibold">Platinum 950 Rate</label>
                                     <div class="input-group">
                                         <span class="input-group-text bg-light fw-bold">₹</span>
-                                        <input type="number" step="0.01" min="1" class="form-control fw-bold" name="platinum" id="rate_platinum" value="<?php echo $currentRates['platinum'] ?? 3200; ?>" required oninput="updateWorkingChargesPreview()">
+                                        <input type="number" step="0.01" min="1" inputmode="decimal" class="form-control fw-bold settings-input" name="platinum" id="rate_platinum" value="<?php echo $currentRates['platinum'] ?? 3200; ?>" required oninput="updateWorkingChargesPreview()">
                                         <span class="input-group-text bg-light fs-xs text-muted">/ g</span>
                                     </div>
                                     <small class="text-muted fs-xs">Platinum 950 jewellery rate</small>
@@ -246,13 +246,13 @@ include __DIR__ . '/../../includes/header.php';
                 </div>
             </div>
 
-            <!-- 2. Default Working Charges / Making Charges (मजदूरी दर) -->
+            <!-- 2. Default Working Charges / Making Charges -->
             <div class="card mb-4 border-0 shadow-sm" style="border-left: 4px solid #3b82f6 !important;">
                 <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
                     <div>
                         <h6 class="mb-0 fw-bold text-dark">
                             <i class="bi bi-hammer text-primary me-2 fs-5"></i>
-                            Default Working Charges (कारीगरी / मजदूरी दर)
+                            Default Working Charges
                         </h6>
                         <small class="text-muted">Set default making charges in <strong>Amount (₹)</strong> or <strong>Percentage (%)</strong> applied during inventory registration & POS billing</small>
                     </div>
@@ -260,7 +260,7 @@ include __DIR__ . '/../../includes/header.php';
                         <i class="bi bi-percent me-1"></i> Amount (₹) or % Supported
                     </span>
                 </div>
-                <div class="card-body p-4">
+                <div class="card-body p-3 p-md-4">
                     <!-- Master Default Store Configuration -->
                     <div class="p-3 rounded-3 bg-light border mb-4">
                         <div class="row align-items-center g-3">
@@ -295,14 +295,14 @@ include __DIR__ . '/../../includes/header.php';
 
                     <!-- Per-Metal Working Charges Configuration -->
                     <h6 class="fw-bold text-secondary fs-sm mb-3 text-uppercase">
-                        <i class="bi bi-grid-fill me-1 text-primary"></i> Metal-Specific Working Charges (सोना, चांदी, प्लैटिनम अलग-अलग मजदूरी)
+                        <i class="bi bi-grid-fill me-1 text-primary"></i> Metal-Specific Working Charges
                     </h6>
                     <div class="row g-3 mb-4">
                         <!-- Gold Working Charge Card -->
                         <div class="col-md-4">
                             <div class="border rounded-3 p-3 bg-white h-100 shadow-xs" style="border-top: 3px solid #f59e0b !important;">
                                 <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <span class="fw-bold text-dark fs-sm"><i class="bi bi-gem text-warning me-1"></i> Gold (सोना)</span>
+                                    <span class="fw-bold text-dark fs-sm"><i class="bi bi-gem text-warning me-1"></i> Gold</span>
                                     <span class="badge bg-warning-subtle text-dark border border-warning fs-xs">Gold Making</span>
                                 </div>
                                 <div class="mb-2">
@@ -335,7 +335,7 @@ include __DIR__ . '/../../includes/header.php';
                         <div class="col-md-4">
                             <div class="border rounded-3 p-3 bg-white h-100 shadow-xs" style="border-top: 3px solid #64748b !important;">
                                 <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <span class="fw-bold text-dark fs-sm"><i class="bi bi-disc text-secondary me-1"></i> Silver (चांदी)</span>
+                                    <span class="fw-bold text-dark fs-sm"><i class="bi bi-disc text-secondary me-1"></i> Silver</span>
                                     <span class="badge bg-secondary-subtle text-secondary border border-secondary fs-xs">Silver Making</span>
                                 </div>
                                 <div class="mb-2">
@@ -368,7 +368,7 @@ include __DIR__ . '/../../includes/header.php';
                         <div class="col-md-4">
                             <div class="border rounded-3 p-3 bg-white h-100 shadow-xs" style="border-top: 3px solid #0284c7 !important;">
                                 <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <span class="fw-bold text-dark fs-sm"><i class="bi bi-shield-shaded text-info me-1"></i> Platinum (प्लैटिनम)</span>
+                                    <span class="fw-bold text-dark fs-sm"><i class="bi bi-shield-shaded text-info me-1"></i> Platinum</span>
                                     <span class="badge bg-info-subtle text-info-emphasis border border-info fs-xs">Platinum Making</span>
                                 </div>
                                 <div class="mb-2">
@@ -400,19 +400,19 @@ include __DIR__ . '/../../includes/header.php';
 
                     <!-- Live Calculation Simulation Banner -->
                     <div class="p-3 rounded-3 bg-white border border-primary-subtle shadow-xs">
-                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                        <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-2">
                             <div class="d-flex align-items-center">
-                                <div class="bg-primary bg-opacity-10 text-primary rounded-circle p-2 me-3">
+                                <div class="bg-primary bg-opacity-10 text-primary rounded-circle p-2 me-3 flex-shrink-0">
                                     <i class="bi bi-calculator fs-5"></i>
                                 </div>
                                 <div>
-                                    <div class="fw-bold text-dark fs-sm">Live Calculation Preview (मजदूरी गणना उदाहरण):</div>
+                                    <div class="fw-bold text-dark fs-sm">Live Calculation Preview:</div>
                                     <div class="text-muted fs-xs" id="calcPreviewText">
                                         Calculating based on your current rates...
                                     </div>
                                 </div>
                             </div>
-                            <div class="text-end">
+                            <div class="text-start text-md-end border-top border-md-0 pt-2 pt-md-0 w-100 w-md-auto">
                                 <span class="fs-xs text-muted d-block">Estimated Making on 10g Gold (22K)</span>
                                 <span class="fs-5 fw-bold text-primary" id="calcPreviewMaking">₹0.00</span>
                             </div>
@@ -422,71 +422,72 @@ include __DIR__ . '/../../includes/header.php';
             </div>
 
             <!-- 3. Showroom / Business Credentials -->
-            <div class="card mb-4 border-0 shadow-sm">
+            <div class="card mb-3 mb-md-4 border-0 shadow-sm">
                 <div class="card-header bg-white py-3">
                     <h6 class="mb-0 fw-bold"><i class="bi bi-shop me-2 text-primary"></i>Showroom / Business Details</h6>
                 </div>
-                <div class="card-body p-4">
-                    <div class="row g-3">
-                        <div class="col-md-6">
+                <div class="card-body p-3 p-md-4">
+                    <div class="row g-2 g-md-3">
+                        <div class="col-12 col-md-6">
                             <label class="form-label fw-semibold fs-sm">Shop / Business Name <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" name="shop_name" required value="<?php echo sanitize(getSetting('shop_name', 'Sachin jewellers')); ?>">
+                            <input type="text" class="form-control settings-input" name="shop_name" required value="<?php echo sanitize(getSetting('shop_name', 'Sachin jewellers')); ?>">
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-12 col-md-6">
                             <label class="form-label fw-semibold fs-sm">GSTIN / Tax ID</label>
-                            <input type="text" class="form-control" name="shop_gstin" value="<?php echo sanitize(getSetting('shop_gstin', '')); ?>" placeholder="e.g. 27AABCS1429B1ZB">
+                            <input type="text" class="form-control settings-input" name="shop_gstin" value="<?php echo sanitize(getSetting('shop_gstin', '')); ?>" placeholder="e.g. 27AABCS1429B1ZB">
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-12 col-md-6">
                             <label class="form-label fw-semibold fs-sm">Official Phone / Helpline</label>
-                            <input type="text" class="form-control" name="shop_phone" value="<?php echo sanitize(getSetting('shop_phone', '')); ?>" placeholder="+91 98765 43210">
+                            <input type="tel" inputmode="tel" class="form-control settings-input" name="shop_phone" value="<?php echo sanitize(getSetting('shop_phone', '')); ?>" placeholder="+91 98765 43210">
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-12 col-md-6">
                             <label class="form-label fw-semibold fs-sm">Official Email</label>
-                            <input type="email" class="form-control" name="shop_email" value="<?php echo sanitize(getSetting('shop_email', '')); ?>" placeholder="info@jewelleryshop.com">
+                            <input type="email" class="form-control settings-input" name="shop_email" value="<?php echo sanitize(getSetting('shop_email', '')); ?>" placeholder="info@jewelleryshop.com">
                         </div>
                         <div class="col-12">
                             <label class="form-label fw-semibold fs-sm">Store Address (Printed on Invoices)</label>
-                            <textarea class="form-control" name="shop_address" rows="2"><?php echo sanitize(getSetting('shop_address', '')); ?></textarea>
+                            <textarea class="form-control settings-input" name="shop_address" rows="2"><?php echo sanitize(getSetting('shop_address', '')); ?></textarea>
                         </div>
                     </div>
                 </div>
             </div>
 
             <!-- 4. Invoicing & Billing Configuration -->
-            <div class="card mb-4 border-0 shadow-sm">
+            <div class="card mb-3 mb-md-4 border-0 shadow-sm">
                 <div class="card-header bg-white py-3">
-                    <h6 class="mb-0 fw-bold"><i class="bi bi-receipt me-2 text-primary"></i>Billing & Tax Configuration</h6>
+                    <h6 class="mb-0 fw-bold"><i class="bi bi-receipt me-2 text-primary"></i>Billing &amp; Tax Configuration</h6>
                 </div>
-                <div class="card-body p-4">
-                    <div class="row g-3">
-                        <div class="col-md-4">
-                            <label class="form-label fw-semibold fs-sm">Invoice Number Prefix</label>
-                            <input type="text" class="form-control" name="invoice_prefix" value="<?php echo sanitize(getSetting('invoice_prefix', 'INV')); ?>" placeholder="INV">
-                            <small class="text-muted fs-xs">e.g. INV produces INV-001001</small>
+                <div class="card-body p-3 p-md-4">
+                    <div class="row g-2 g-md-3">
+                        <div class="col-6 col-md-4">
+                            <label class="form-label fw-semibold fs-sm">Invoice Prefix</label>
+                            <input type="text" class="form-control settings-input" name="invoice_prefix" value="<?php echo sanitize(getSetting('invoice_prefix', 'INV')); ?>" placeholder="INV">
+                            <small class="text-muted fs-xs">e.g. INV-001001</small>
                         </div>
-                        <div class="col-md-4">
-                            <label class="form-label fw-semibold fs-sm">Standard Jewellery GST (%)</label>
+                        <div class="col-6 col-md-4">
+                            <label class="form-label fw-semibold fs-sm">Currency Symbol</label>
+                            <input type="text" class="form-control settings-input" name="currency_symbol" value="<?php echo sanitize(getSetting('currency_symbol', '₹')); ?>">
+                        </div>
+                        <div class="col-6 col-md-4">
+                            <label class="form-label fw-semibold fs-sm">Jewellery GST (%)</label>
                             <div class="input-group">
-                                <input type="number" step="0.01" class="form-control" name="gst_rate" value="<?php echo sanitize(getSetting('gst_rate', '3.00')); ?>">
+                                <input type="number" step="0.01" inputmode="decimal" class="form-control settings-input" name="gst_rate" value="<?php echo sanitize(getSetting('gst_rate', '3.00')); ?>">
                                 <span class="input-group-text">%</span>
                             </div>
-                            <small class="text-muted fs-xs">Standard rate (split 1.5% CGST + 1.5% SGST)</small>
+                            <small class="text-muted fs-xs">1.5% CGST + 1.5% SGST</small>
                         </div>
-                        <div class="col-md-4">
-                            <label class="form-label fw-semibold fs-sm">Currency Symbol</label>
-                            <input type="text" class="form-control" name="currency_symbol" value="<?php echo sanitize(getSetting('currency_symbol', '₹')); ?>">
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label fw-semibold fs-sm">Low Stock Alert Threshold (pcs)</label>
-                            <input type="number" min="1" step="1" class="form-control" name="low_stock_threshold" value="<?php echo sanitize(getSetting('low_stock_threshold', '3')); ?>">
+                        <div class="col-6 col-md-4">
+                            <label class="form-label fw-semibold fs-sm">Low Stock Alert</label>
+                            <input type="number" min="1" step="1" inputmode="numeric" class="form-control settings-input" name="low_stock_threshold" value="<?php echo sanitize(getSetting('low_stock_threshold', '3')); ?>">
+                            <small class="text-muted fs-xs">Minimum pcs</small>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <div class="text-end mb-5">
-                <button type="submit" class="btn btn-primary btn-lg px-4 shadow">
-                    <i class="bi bi-check2-circle me-2"></i> Save All Settings & Daily Rates
+            <div class="text-end mb-4 mb-md-5">
+                <button type="submit" class="btn btn-primary btn-lg px-4 shadow w-100 w-md-auto">
+                    <i class="bi bi-check2-circle me-2"></i> Save All Settings &amp; Daily Rates
                 </button>
             </div>
         </form>
@@ -552,5 +553,18 @@ document.addEventListener('DOMContentLoaded', function() {
     updateWorkingChargesPreview();
 });
 </script>
+
+<style>
+@media (max-width: 767.98px) {
+    .settings-input {
+        min-height: 42px;
+        font-size: 1rem !important;
+    }
+    #settingsForm .form-select {
+        min-height: 40px;
+        font-size: 1rem;
+    }
+}
+</style>
 
 <?php include __DIR__ . '/../../includes/footer.php'; ?>

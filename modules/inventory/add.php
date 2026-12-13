@@ -183,15 +183,15 @@ include __DIR__ . '/../../includes/header.php';
     <div class="col-lg-9 col-xl-8">
         
         <!-- Header -->
-        <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2 mb-3 mb-md-4">
             <div>
-                <h4 class="mb-1 fw-bold text-dark d-flex align-items-center gap-2">
-                    <span class="badge bg-primary-subtle text-primary rounded-circle p-2" style="font-size: 1rem;"><i class="bi bi-plus-lg"></i></span>
+                <h4 class="mb-1 fw-bold text-dark d-flex align-items-center gap-2 fs-5 fs-md-4">
+                    <span class="badge bg-primary-subtle text-primary rounded-circle p-2" style="font-size: 0.95rem;"><i class="bi bi-plus-lg"></i></span>
                     Add Product to Inventory
                 </h4>
                 <p class="text-muted fs-sm mb-0">Follow the quick 5-step workflow to register new jewellery items</p>
             </div>
-            <a href="<?php echo url('modules/inventory/index.php'); ?>" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+            <a href="<?php echo url('modules/inventory/index.php'); ?>" class="btn btn-outline-secondary btn-sm rounded-pill px-3 align-self-start align-self-sm-center">
                 <i class="bi bi-arrow-left me-1"></i> Back to Inventory
             </a>
         </div>
@@ -204,32 +204,32 @@ include __DIR__ . '/../../includes/header.php';
         <?php endif; ?>
 
         <!-- Visual Flow Tracker -->
-        <div class="card mb-4 border-0 shadow-sm bg-light">
-            <div class="card-body py-3 px-4">
-                <div class="d-flex align-items-center justify-content-between text-center flex-wrap gap-2 fs-xs fw-bold">
-                    <div class="d-flex align-items-center gap-2 text-primary">
-                        <span class="badge rounded-circle bg-primary text-white" style="width: 24px; height: 24px; line-height: 24px; padding: 0;">1</span>
-                        <span>Product Name</span>
+        <div class="card mb-3 mb-md-4 border-0 shadow-sm bg-light">
+            <div class="card-body py-2 py-md-3 px-3 px-md-4">
+                <div class="flow-tracker d-flex align-items-center justify-content-between text-center gap-2 fs-xs fw-bold">
+                    <div class="flow-step d-flex align-items-center gap-1 gap-md-2 text-primary flex-shrink-0">
+                        <span class="badge rounded-circle bg-primary text-white step-dot">1</span>
+                        <span>Name</span>
                     </div>
-                    <i class="bi bi-chevron-right text-muted"></i>
-                    <div class="d-flex align-items-center gap-2 text-primary">
-                        <span class="badge rounded-circle bg-primary text-white" style="width: 24px; height: 24px; line-height: 24px; padding: 0;">2</span>
-                        <span>Product Weight</span>
+                    <i class="bi bi-chevron-right text-muted d-none d-sm-inline"></i>
+                    <div class="flow-step d-flex align-items-center gap-1 gap-md-2 text-primary flex-shrink-0">
+                        <span class="badge rounded-circle bg-primary text-white step-dot">2</span>
+                        <span>Weight</span>
                     </div>
-                    <i class="bi bi-chevron-right text-muted"></i>
-                    <div class="d-flex align-items-center gap-2 text-primary">
-                        <span class="badge rounded-circle bg-primary text-white" style="width: 24px; height: 24px; line-height: 24px; padding: 0;">3</span>
-                        <span>Categories</span>
+                    <i class="bi bi-chevron-right text-muted d-none d-sm-inline"></i>
+                    <div class="flow-step d-flex align-items-center gap-1 gap-md-2 text-primary flex-shrink-0">
+                        <span class="badge rounded-circle bg-primary text-white step-dot">3</span>
+                        <span>Category</span>
                     </div>
-                    <i class="bi bi-chevron-right text-muted"></i>
-                    <div class="d-flex align-items-center gap-2 text-primary">
-                        <span class="badge rounded-circle bg-primary text-white" style="width: 24px; height: 24px; line-height: 24px; padding: 0;">4</span>
-                        <span>Code Generated</span>
+                    <i class="bi bi-chevron-right text-muted d-none d-sm-inline"></i>
+                    <div class="flow-step d-flex align-items-center gap-1 gap-md-2 text-primary flex-shrink-0">
+                        <span class="badge rounded-circle bg-primary text-white step-dot">4</span>
+                        <span>Code</span>
                     </div>
-                    <i class="bi bi-chevron-right text-muted"></i>
-                    <div class="d-flex align-items-center gap-2 text-success">
-                        <span class="badge rounded-circle bg-success text-white" style="width: 24px; height: 24px; line-height: 24px; padding: 0;">5</span>
-                        <span>Add to Inventory</span>
+                    <i class="bi bi-chevron-right text-muted d-none d-sm-inline"></i>
+                    <div class="flow-step d-flex align-items-center gap-1 gap-md-2 text-success flex-shrink-0">
+                        <span class="badge rounded-circle bg-success text-white step-dot">5</span>
+                        <span>Save</span>
                     </div>
                 </div>
             </div>
@@ -241,57 +241,58 @@ include __DIR__ . '/../../includes/header.php';
 
             <!-- STEP 1: PRODUCT NAME -->
             <div class="card mb-3 shadow-sm border">
-                <div class="card-header bg-white py-3 border-bottom d-flex align-items-center gap-2">
-                    <span class="badge bg-primary rounded-circle" style="width: 24px; height: 24px; line-height: 24px; padding: 0;">1</span>
+                <div class="card-header bg-white py-2 py-md-3 px-3 px-md-4 border-bottom d-flex align-items-center gap-2">
+                    <span class="badge bg-primary rounded-circle step-dot">1</span>
                     <h6 class="mb-0 fw-bold text-dark">Product Name</h6>
                 </div>
-                <div class="card-body p-4">
+                <div class="card-body p-3 p-md-4">
                     <label class="form-label fw-semibold text-secondary">Enter Jewellery Product Name / Title <span class="text-danger">*</span></label>
                     <input type="text" class="form-control form-control-lg fw-semibold" name="name" id="productNameInput" required placeholder="e.g. Floral 22K Gold Ring, Peacock Jhumka, Silver Payal" value="<?php echo sanitize($_POST['name'] ?? ''); ?>" autofocus>
                     
                     <!-- Quick Name Tags / Chips -->
                     <div class="d-flex flex-wrap gap-2 mt-3 align-items-center">
-                        <small class="text-muted fw-semibold me-1"><i class="bi bi-lightning-charge text-warning"></i> Quick Select:</small>
-                        <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill quick-name-btn" onclick="quickAppendName('Ring')">+ Ring</button>
-                        <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill quick-name-btn" onclick="quickAppendName('Necklace')">+ Necklace</button>
-                        <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill quick-name-btn" onclick="quickAppendName('Bangle')">+ Bangle</button>
-                        <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill quick-name-btn" onclick="quickAppendName('Earrings')">+ Earrings</button>
-                        <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill quick-name-btn" onclick="quickAppendName('Chain')">+ Chain</button>
-                        <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill quick-name-btn" onclick="quickAppendName('Pendant')">+ Pendant</button>
-                        <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill quick-name-btn" onclick="quickAppendName('Bracelet')">+ Bracelet</button>
+                        <small class="text-muted fw-semibold me-1 w-100 w-sm-auto"><i class="bi bi-lightning-charge text-warning"></i> Quick Select:</small>
+                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill quick-name-btn" onclick="quickAppendName('Ring')">+ Ring</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill quick-name-btn" onclick="quickAppendName('Necklace')">+ Necklace</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill quick-name-btn" onclick="quickAppendName('Bangle')">+ Bangle</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill quick-name-btn" onclick="quickAppendName('Earrings')">+ Earrings</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill quick-name-btn" onclick="quickAppendName('Chain')">+ Chain</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill quick-name-btn" onclick="quickAppendName('Pendant')">+ Pendant</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill quick-name-btn" onclick="quickAppendName('Bracelet')">+ Bracelet</button>
                     </div>
                 </div>
             </div>
 
             <!-- STEP 2: PRODUCT WEIGHT -->
             <div class="card mb-3 shadow-sm border">
-                <div class="card-header bg-white py-3 border-bottom d-flex align-items-center gap-2">
-                    <span class="badge bg-primary rounded-circle" style="width: 24px; height: 24px; line-height: 24px; padding: 0;">2</span>
+                <div class="card-header bg-white py-2 py-md-3 px-3 px-md-4 border-bottom d-flex align-items-center gap-2">
+                    <span class="badge bg-primary rounded-circle step-dot">2</span>
                     <h6 class="mb-0 fw-bold text-dark">Product Weight</h6>
                 </div>
-                <div class="card-body p-4">
-                    <div class="row g-3">
-                        <div class="col-md-5">
-                            <label class="form-label fw-semibold text-secondary">Gross Weight (grams) <span class="text-danger">*</span></label>
+                <div class="card-body p-3 p-md-4">
+                    <div class="row g-2 g-md-3">
+                        <div class="col-6 col-md-5">
+                            <label class="form-label fw-semibold text-secondary fs-sm">Gross Weight <span class="text-danger">*</span></label>
                             <div class="input-group input-group-lg">
-                                <input type="number" step="0.001" min="0.001" class="form-control fw-bold text-primary" name="gross_weight" id="grossWeightInput" required placeholder="0.000" value="<?php echo sanitize($_POST['gross_weight'] ?? ''); ?>" oninput="recalcWeights()">
-                                <span class="input-group-text bg-light fw-semibold">grams</span>
+                                <input type="number" step="0.001" min="0.001" inputmode="decimal" class="form-control fw-bold text-primary" name="gross_weight" id="grossWeightInput" required placeholder="0.000" value="<?php echo sanitize($_POST['gross_weight'] ?? ''); ?>" oninput="recalcWeights()">
+                                <span class="input-group-text bg-light fw-semibold px-2 px-md-3">g</span>
                             </div>
-                            <small class="text-muted">Total weight on scale</small>
+                            <small class="text-muted fs-xs d-block mt-1">Total scale weight</small>
                         </div>
-                        <div class="col-md-4">
-                            <label class="form-label fw-semibold text-secondary">Stone / Bead Weight</label>
+                        <div class="col-6 col-md-4">
+                            <label class="form-label fw-semibold text-secondary fs-sm">Stone / Bead Wt</label>
                             <div class="input-group input-group-lg">
-                                <input type="number" step="0.001" min="0" class="form-control text-muted" name="stone_weight" id="stoneWeightInput" placeholder="0.000" value="<?php echo sanitize($_POST['stone_weight'] ?? '0.000'); ?>" oninput="recalcWeights()">
-                                <span class="input-group-text bg-light text-muted">grams</span>
+                                <input type="number" step="0.001" min="0" inputmode="decimal" class="form-control text-muted" name="stone_weight" id="stoneWeightInput" placeholder="0.000" value="<?php echo sanitize($_POST['stone_weight'] ?? '0.000'); ?>" oninput="recalcWeights()">
+                                <span class="input-group-text bg-light text-muted px-2 px-md-3">g</span>
                             </div>
-                            <small class="text-muted">Deducted from gross</small>
+                            <small class="text-muted fs-xs d-block mt-1">Deducted from gross</small>
                         </div>
-                        <div class="col-md-3">
-                            <label class="form-label fw-semibold text-secondary">Net Metal Weight</label>
-                            <div class="p-2 border rounded-3 bg-light text-center h-auto d-flex flex-column justify-content-center" style="min-height: 48px;">
+                        <div class="col-12 col-md-3">
+                            <label class="form-label fw-semibold text-secondary fs-sm">Net Metal Weight</label>
+                            <div class="p-2 border rounded-3 bg-light text-center d-flex flex-row flex-md-column justify-content-between justify-content-md-center align-items-center px-3 px-md-2" style="min-height: 48px;">
+                                <small class="text-muted fs-xs d-md-none">Pure billing weight</small>
                                 <div class="fs-4 fw-bold text-success" id="netWeightDisplay">0.000 g</div>
-                                <small class="text-muted fs-xs">Pure billing weight</small>
+                                <small class="text-muted fs-xs d-none d-md-block">Pure billing weight</small>
                             </div>
                         </div>
                     </div>
@@ -300,68 +301,68 @@ include __DIR__ . '/../../includes/header.php';
 
             <!-- STEP 3: PRODUCT CATEGORIES (Gold, Silver, Diamond, Platinum, Other) -->
             <div class="card mb-3 shadow-sm border">
-                <div class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between flex-wrap gap-2">
+                <div class="card-header bg-white py-2 py-md-3 px-3 px-md-4 border-bottom d-flex align-items-center justify-content-between flex-wrap gap-2">
                     <div class="d-flex align-items-center gap-2">
-                        <span class="badge bg-primary rounded-circle" style="width: 24px; height: 24px; line-height: 24px; padding: 0;">3</span>
+                        <span class="badge bg-primary rounded-circle step-dot">3</span>
                         <h6 class="mb-0 fw-bold text-dark">Product Categories</h6>
                     </div>
-                    <span class="badge bg-secondary-subtle text-secondary px-3 py-1 rounded-pill fs-xs">Select 1 Category</span>
+                    <span class="badge bg-secondary-subtle text-secondary px-2 px-md-3 py-1 rounded-pill fs-xs">Select 1 Category</span>
                 </div>
-                <div class="card-body p-4">
+                <div class="card-body p-3 p-md-4">
                     <!-- 5 Category Cards -->
-                    <div class="row g-3 mb-4" id="metalCategoryCards">
+                    <div class="row g-2 g-md-3 mb-3 mb-md-4" id="metalCategoryCards">
                         
                         <!-- Gold -->
-                        <div class="col">
-                            <div class="category-card border rounded-3 p-3 text-center cursor-pointer transition active" data-metal="gold" onclick="selectMetalCategory('gold', this)" style="border-width: 2px !important; border-color: #f59e0b !important; background-color: #fffbeb;">
-                                <div class="mb-2 fs-2 text-warning"><i class="bi bi-gem"></i></div>
-                                <div class="fw-bold text-dark">Gold</div>
+                        <div class="col-4 col-md">
+                            <div class="category-card border rounded-3 p-2 p-md-3 text-center cursor-pointer transition active h-100" data-metal="gold" onclick="selectMetalCategory('gold', this)" style="border-width: 2px !important; border-color: #f59e0b !important; background-color: #fffbeb;">
+                                <div class="mb-1 mb-md-2 fs-3 fs-md-2 text-warning"><i class="bi bi-gem"></i></div>
+                                <div class="fw-bold text-dark small">Gold</div>
                                 <small class="text-muted d-block fs-xs">22K / 24K / 18K</small>
                             </div>
                         </div>
 
                         <!-- Silver -->
-                        <div class="col">
-                            <div class="category-card border rounded-3 p-3 text-center cursor-pointer transition" data-metal="silver" onclick="selectMetalCategory('silver', this)" style="border-width: 2px !important; border-color: #e2e8f0;">
-                                <div class="mb-2 fs-2 text-secondary"><i class="bi bi-stars"></i></div>
-                                <div class="fw-bold text-dark">Silver</div>
+                        <div class="col-4 col-md">
+                            <div class="category-card border rounded-3 p-2 p-md-3 text-center cursor-pointer transition h-100" data-metal="silver" onclick="selectMetalCategory('silver', this)" style="border-width: 2px !important; border-color: #e2e8f0;">
+                                <div class="mb-1 mb-md-2 fs-3 fs-md-2 text-secondary"><i class="bi bi-stars"></i></div>
+                                <div class="fw-bold text-dark small">Silver</div>
                                 <small class="text-muted d-block fs-xs">925 / 999</small>
                             </div>
                         </div>
 
                         <!-- Diamond -->
-                        <div class="col">
-                            <div class="category-card border rounded-3 p-3 text-center cursor-pointer transition" data-metal="diamond" onclick="selectMetalCategory('diamond', this)" style="border-width: 2px !important; border-color: #e2e8f0;">
-                                <div class="mb-2 fs-2 text-info"><i class="bi bi-suit-diamond-fill"></i></div>
-                                <div class="fw-bold text-dark">Diamond</div>
-                                <small class="text-muted d-block fs-xs">Real & Solitaire</small>
+                        <div class="col-4 col-md">
+                            <div class="category-card border rounded-3 p-2 p-md-3 text-center cursor-pointer transition h-100" data-metal="diamond" onclick="selectMetalCategory('diamond', this)" style="border-width: 2px !important; border-color: #e2e8f0;">
+                                <div class="mb-1 mb-md-2 fs-3 fs-md-2 text-info"><i class="bi bi-suit-diamond-fill"></i></div>
+                                <div class="fw-bold text-dark small">Diamond</div>
+                                <small class="text-muted d-block fs-xs">Real &amp; Solitaire</small>
                             </div>
                         </div>
 
                         <!-- Platinum -->
-                        <div class="col">
-                            <div class="category-card border rounded-3 p-3 text-center cursor-pointer transition" data-metal="platinum" onclick="selectMetalCategory('platinum', this)" style="border-width: 2px !important; border-color: #e2e8f0;">
-                                <div class="mb-2 fs-2 text-primary"><i class="bi bi-shield-check"></i></div>
-                                <div class="fw-bold text-dark">Platinum</div>
+                        <div class="col-6 col-md">
+                            <div class="category-card border rounded-3 p-2 p-md-3 text-center cursor-pointer transition h-100" data-metal="platinum" onclick="selectMetalCategory('platinum', this)" style="border-width: 2px !important; border-color: #e2e8f0;">
+                                <div class="mb-1 mb-md-2 fs-3 fs-md-2 text-primary"><i class="bi bi-shield-check"></i></div>
+                                <div class="fw-bold text-dark small">Platinum</div>
                                 <small class="text-muted d-block fs-xs">950 Pure</small>
                             </div>
                         </div>
 
                         <!-- Other -->
-                        <div class="col">
-                            <div class="category-card border rounded-3 p-3 text-center cursor-pointer transition" data-metal="other" onclick="selectMetalCategory('other', this)" style="border-width: 2px !important; border-color: #e2e8f0;">
-                                <div class="mb-2 fs-2 text-dark"><i class="bi bi-box-seam"></i></div>
-                                <div class="fw-bold text-dark">Other</div>
+                        <div class="col-6 col-md">
+                            <div class="category-card border rounded-3 p-2 p-md-3 text-center cursor-pointer transition h-100" data-metal="other" onclick="selectMetalCategory('other', this)" style="border-width: 2px !important; border-color: #e2e8f0;">
+                                <div class="mb-1 mb-md-2 fs-3 fs-md-2 text-dark"><i class="bi bi-box-seam"></i></div>
+                                <div class="fw-bold text-dark small">Other</div>
                                 <small class="text-muted d-block fs-xs">Mixed / Alloy</small>
                             </div>
                         </div>
                     </div>
 
                     <!-- Sub-category & Purity selector row -->
-                    <div class="row g-3 pt-3 border-top">
-                        <div class="col-md-6">
+                    <div class="row g-2 g-md-3 pt-3 border-top">
+                        <div class="col-12 col-md-6">
                             <label class="form-label fw-semibold text-secondary">Subcategory / Type <span class="text-danger">*</span></label>
-                            <select class="form-select" name="category_id" id="subcategorySelect" required onchange="triggerCodeGeneration()">
+                            <select class="form-select form-select-lg-mobile" name="category_id" id="subcategorySelect" required onchange="triggerCodeGeneration()">
                                 <?php foreach ($categories as $cat): ?>
                                 <option value="<?php echo $cat['id']; ?>" data-metal="<?php echo strtolower($cat['metal_type']); ?>" <?php echo strtolower($cat['metal_type']) === 'gold' ? '' : 'style="display:none;"'; ?>>
                                     <?php echo sanitize($cat['name']); ?>
@@ -369,9 +370,9 @@ include __DIR__ . '/../../includes/header.php';
                                 <?php endforeach; ?>
                             </select>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-12 col-md-6">
                             <label class="form-label fw-semibold text-secondary">Purity Grade</label>
-                            <select class="form-select" name="purity" id="puritySelect">
+                            <select class="form-select form-select-lg-mobile" name="purity" id="puritySelect">
                                 <option value="22K" selected>22K (916 Hallmarked)</option>
                                 <option value="24K">24K (999 Pure)</option>
                                 <option value="18K">18K (750)</option>
@@ -387,36 +388,36 @@ include __DIR__ . '/../../includes/header.php';
             </div>
 
             <!-- STEP 4: PRODUCT CODE GENERATED -->
-            <div class="card mb-4 shadow-sm border" style="background: linear-gradient(to right, #f8fafc, #eff6ff);">
-                <div class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between flex-wrap gap-2">
+            <div class="card mb-3 mb-md-4 shadow-sm border" style="background: linear-gradient(to right, #f8fafc, #eff6ff);">
+                <div class="card-header bg-white py-2 py-md-3 px-3 px-md-4 border-bottom d-flex align-items-center justify-content-between flex-wrap gap-2">
                     <div class="d-flex align-items-center gap-2">
-                        <span class="badge bg-primary rounded-circle" style="width: 24px; height: 24px; line-height: 24px; padding: 0;">4</span>
+                        <span class="badge bg-primary rounded-circle step-dot">4</span>
                         <h6 class="mb-0 fw-bold text-dark">Product Code Generated</h6>
                     </div>
-                    <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1 rounded-pill fs-xs">
+                    <span class="badge bg-success-subtle text-success border border-success-subtle px-2 px-md-3 py-1 rounded-pill fs-xs">
                         <i class="bi bi-check-circle-fill me-1"></i> Auto-Generated Code
                     </span>
                 </div>
-                <div class="card-body p-4">
+                <div class="card-body p-3 p-md-4">
                     <div class="row g-3 align-items-center">
-                        <div class="col-md-6">
+                        <div class="col-12 col-md-6">
                             <label class="form-label fw-semibold text-secondary">Product Code (SKU)</label>
                             <div class="input-group input-group-lg">
-                                <span class="input-group-text bg-white text-primary"><i class="bi bi-qr-code"></i></span>
+                                <span class="input-group-text bg-white text-primary px-2 px-md-3"><i class="bi bi-qr-code"></i></span>
                                 <input type="text" class="form-control fw-bold font-monospace text-primary" name="product_code" id="productCodeInput" required readonly value="GLD-001">
-                                <button type="button" class="btn btn-outline-secondary" onclick="triggerCodeGeneration()" title="Regenerate Code">
+                                <button type="button" class="btn btn-outline-secondary px-2 px-md-3" onclick="triggerCodeGeneration()" title="Regenerate Code">
                                     <i class="bi bi-arrow-clockwise"></i>
                                 </button>
-                                <button type="button" class="btn btn-outline-secondary" onclick="enableCodeEdit()" title="Edit Manually">
+                                <button type="button" class="btn btn-outline-secondary px-2 px-md-3" onclick="enableCodeEdit()" title="Edit Manually">
                                     <i class="bi bi-pencil"></i>
                                 </button>
                             </div>
-                            <small class="text-muted fs-xs">Automatically assigned based on metal category & sequence.</small>
+                            <small class="text-muted fs-xs">Automatically assigned based on metal category &amp; sequence.</small>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-12 col-md-6">
                             <label class="form-label fw-semibold text-secondary">Barcode / Scanner Gun Tag</label>
                             <div class="input-group input-group-lg">
-                                <span class="input-group-text bg-white text-secondary"><i class="bi bi-upc-scan"></i></span>
+                                <span class="input-group-text bg-white text-secondary px-2 px-md-3"><i class="bi bi-upc-scan"></i></span>
                                 <input type="text" class="form-control font-monospace" name="barcode" id="barcodeInput" value="8901000001">
                             </div>
                             <small class="text-muted fs-xs">Used for optical barcode / QR reader scanners.</small>
@@ -426,37 +427,37 @@ include __DIR__ . '/../../includes/header.php';
             </div>
 
             <!-- OPTIONAL DETAILS ACCORDION (Making Charges, Stock, etc.) -->
-            <div class="accordion mb-4 shadow-sm" id="optionalDetailsAccordion">
+            <div class="accordion mb-3 mb-md-4 shadow-sm" id="optionalDetailsAccordion">
                 <div class="accordion-item border rounded-3 overflow-hidden">
                     <h2 class="accordion-header" id="headingOptional">
-                        <button class="accordion-button collapsed py-3 bg-light text-dark fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOptional" aria-expanded="false" aria-controls="collapseOptional">
-                            <i class="bi bi-sliders me-2 text-primary"></i> Optional Details (Making Charges, Stock Qty, Karigar / Supplier)
+                        <button class="accordion-button collapsed py-3 px-3 px-md-4 bg-light text-dark fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOptional" aria-expanded="false" aria-controls="collapseOptional">
+                            <i class="bi bi-sliders me-2 text-primary"></i> Optional Details (Making Charges, Stock Qty, Karigar)
                         </button>
                     </h2>
                     <div id="collapseOptional" class="accordion-collapse collapse" aria-labelledby="headingOptional" data-bs-parent="#optionalDetailsAccordion">
-                        <div class="accordion-body p-4 bg-white">
+                        <div class="accordion-body p-3 p-md-4 bg-white">
                             <div class="row g-3">
-                                <div class="col-md-4">
+                                <div class="col-12 col-md-4">
                                     <label class="form-label">Making Charges Type</label>
                                     <?php $initMakingType = getSetting('gold_making_charges_type', getSetting('default_making_charges_type', 'per_gram')); ?>
-                                    <select class="form-select" name="making_charges_type" id="making_charges_type">
+                                    <select class="form-select form-select-lg-mobile" name="making_charges_type" id="making_charges_type">
                                         <option value="per_gram" <?php echo $initMakingType === 'per_gram' ? 'selected' : ''; ?>>Per Gram (₹ / g)</option>
                                         <option value="percentage" <?php echo $initMakingType === 'percentage' ? 'selected' : ''; ?>>Percentage (%)</option>
                                         <option value="fixed" <?php echo $initMakingType === 'fixed' ? 'selected' : ''; ?>>Fixed Amount (₹)</option>
                                     </select>
                                 </div>
-                                <div class="col-md-4">
+                                <div class="col-6 col-md-4">
                                     <label class="form-label">Making Charges Value</label>
                                     <?php $initMakingRate = getSetting('gold_making_charges_rate', getSetting('default_making_charges_rate', '400.00')); ?>
-                                    <input type="number" step="0.01" class="form-control fw-bold" name="making_charges" id="making_charges" value="<?php echo sanitize($initMakingRate); ?>" placeholder="400.00">
+                                    <input type="number" step="0.01" inputmode="decimal" class="form-control form-control-lg-mobile fw-bold" name="making_charges" id="making_charges" value="<?php echo sanitize($initMakingRate); ?>" placeholder="400.00">
                                 </div>
-                                <div class="col-md-4">
-                                    <label class="form-label">Initial Stock Quantity</label>
-                                    <input type="number" min="1" step="1" class="form-control fw-bold" name="stock_quantity" value="1">
+                                <div class="col-6 col-md-4">
+                                    <label class="form-label">Initial Stock Qty</label>
+                                    <input type="number" min="1" step="1" inputmode="numeric" class="form-control form-control-lg-mobile fw-bold" name="stock_quantity" value="1">
                                 </div>
-                                <div class="col-md-4">
+                                <div class="col-12 col-md-4">
                                     <label class="form-label">Supplier / Karigar</label>
-                                    <select class="form-select" name="supplier_id">
+                                    <select class="form-select form-select-lg-mobile" name="supplier_id">
                                         <option value="">Select Supplier (Optional)</option>
                                         <?php foreach ($suppliers as $s): ?>
                                         <option value="<?php echo $s['id']; ?>">
@@ -465,9 +466,9 @@ include __DIR__ . '/../../includes/header.php';
                                         <?php endforeach; ?>
                                     </select>
                                 </div>
-                                <div class="col-md-8">
+                                <div class="col-12 col-md-8">
                                     <label class="form-label">Description / HUID / Hallmark Note</label>
-                                    <input type="text" class="form-control" name="description" placeholder="e.g. BIS Hallmarked HUID 6-digit inscribed, crafted in Rajkot">
+                                    <input type="text" class="form-control form-control-lg-mobile" name="description" placeholder="e.g. BIS Hallmarked HUID 6-digit inscribed, crafted in Rajkot">
                                 </div>
                             </div>
                         </div>
@@ -476,8 +477,8 @@ include __DIR__ . '/../../includes/header.php';
             </div>
 
             <!-- STEP 5: ADD TO INVENTORY ACTION -->
-            <div class="card border-0 shadow-sm p-4 bg-white text-center mb-5">
-                <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+            <div class="card border-0 shadow-sm p-3 p-md-4 bg-white text-center mb-4 mb-md-5">
+                <div class="d-flex flex-column flex-md-row align-items-stretch align-items-md-center justify-content-between gap-3">
                     <div class="text-start">
                         <h6 class="mb-1 fw-bold text-dark d-flex align-items-center gap-2">
                             <span class="badge bg-success rounded-circle" style="width: 22px; height: 22px; line-height: 22px; padding: 0;">5</span>
@@ -485,11 +486,11 @@ include __DIR__ . '/../../includes/header.php';
                         </h6>
                         <p class="text-muted fs-xs mb-0">Item will be registered in inventory with unique code and available immediately for POS billing.</p>
                     </div>
-                    <div class="d-flex gap-2">
-                        <a href="<?php echo url('modules/inventory/index.php'); ?>" class="btn btn-outline-secondary px-4 py-2 rounded-pill">
+                    <div class="d-flex flex-column-reverse flex-sm-row gap-2">
+                        <a href="<?php echo url('modules/inventory/index.php'); ?>" class="btn btn-outline-secondary px-4 py-2 rounded-pill w-100 w-sm-auto">
                             Cancel
                         </a>
-                        <button type="submit" class="btn btn-success btn-lg px-5 py-2 rounded-pill fw-bold shadow-sm d-inline-flex align-items-center gap-2">
+                        <button type="submit" class="btn btn-success btn-lg px-4 px-md-5 py-2 rounded-pill fw-bold shadow-sm d-inline-flex align-items-center justify-content-center gap-2 w-100 w-sm-auto">
                             <i class="bi bi-box-arrow-in-down fs-5"></i>
                             <span>Add Product to Inventory</span>
                         </button>
@@ -637,6 +638,13 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 
 <style>
+.step-dot {
+    width: 24px;
+    height: 24px;
+    line-height: 24px;
+    padding: 0;
+    flex-shrink: 0;
+}
 .category-card {
     cursor: pointer;
     transition: all 0.2s ease-in-out;
@@ -648,9 +656,35 @@ document.addEventListener('DOMContentLoaded', () => {
 .cursor-pointer {
     cursor: pointer;
 }
-.btn-xs {
-    padding: 0.25rem 0.6rem;
-    font-size: 0.75rem;
+.quick-name-btn {
+    padding: 0.35rem 0.75rem;
+    font-size: 0.8rem;
+}
+@media (max-width: 767.98px) {
+    .flow-tracker {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+    .flow-tracker::-webkit-scrollbar {
+        display: none;
+    }
+    .form-control-lg-mobile,
+    .form-select-lg-mobile {
+        min-height: 44px;
+        font-size: 1rem;
+    }
+    .input-group-lg > .form-control,
+    .input-group-lg > .input-group-text,
+    .input-group-lg > .btn {
+        font-size: 1rem;
+        padding-top: 0.55rem;
+        padding-bottom: 0.55rem;
+    }
+    .quick-name-btn {
+        padding: 0.45rem 0.85rem;
+        font-size: 0.85rem;
+    }
 }
 </style>
 

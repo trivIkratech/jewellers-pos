@@ -92,31 +92,31 @@ include __DIR__ . '/../../includes/header.php';
 ?>
 
 <!-- Tabbed Segmented Switcher for GST vs Non-GST Bills -->
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
-    <div class="d-flex align-items-center gap-2 flex-wrap">
-        <a href="<?php echo url('modules/bill-history/index.php'); ?>" class="btn btn-sm <?php echo empty($billType) ? 'btn-primary' : 'btn-outline-secondary bg-white text-dark'; ?> fw-semibold px-3 py-2 shadow-xs d-flex align-items-center gap-2">
+<div class="d-flex flex-column flex-lg-row align-items-stretch align-items-lg-center justify-content-between gap-2 gap-lg-3 mb-3 mb-md-4">
+    <div class="bill-tabs-scroll d-flex align-items-center gap-2 pb-1 pb-lg-0">
+        <a href="<?php echo url('modules/bill-history/index.php'); ?>" class="btn btn-sm <?php echo empty($billType) ? 'btn-primary' : 'btn-outline-secondary bg-white text-dark'; ?> fw-semibold px-3 py-2 shadow-xs d-flex align-items-center gap-2 flex-shrink-0">
             <i class="bi bi-collection"></i>
             <span>All Bills</span>
             <span class="badge <?php echo empty($billType) ? 'bg-white text-primary' : 'bg-light text-dark border'; ?>"><?php echo number_format($stats['total_bills'] ?? 0); ?></span>
         </a>
-        <a href="<?php echo url('modules/bill-history/index.php?type=gst'); ?>" class="btn btn-sm <?php echo $billType === 'gst' ? 'btn-success' : 'btn-outline-secondary bg-white text-dark'; ?> fw-semibold px-3 py-2 shadow-xs d-flex align-items-center gap-2">
+        <a href="<?php echo url('modules/bill-history/index.php?type=gst'); ?>" class="btn btn-sm <?php echo $billType === 'gst' ? 'btn-success' : 'btn-outline-secondary bg-white text-dark'; ?> fw-semibold px-3 py-2 shadow-xs d-flex align-items-center gap-2 flex-shrink-0">
             <i class="bi bi-shield-check text-success <?php echo $billType === 'gst' ? 'text-white' : ''; ?>"></i>
-            <span>GST Bills (Tax Invoices)</span>
+            <span>GST Bills</span>
             <span class="badge <?php echo $billType === 'gst' ? 'bg-white text-success' : 'bg-success-subtle text-success border border-success-subtle'; ?>"><?php echo number_format($stats['gst_bills_count'] ?? 0); ?></span>
         </a>
-        <a href="<?php echo url('modules/bill-history/index.php?type=non_gst'); ?>" class="btn btn-sm <?php echo $billType === 'non_gst' ? 'btn-secondary' : 'btn-outline-secondary bg-white text-dark'; ?> fw-semibold px-3 py-2 shadow-xs d-flex align-items-center gap-2">
+        <a href="<?php echo url('modules/bill-history/index.php?type=non_gst'); ?>" class="btn btn-sm <?php echo $billType === 'non_gst' ? 'btn-secondary' : 'btn-outline-secondary bg-white text-dark'; ?> fw-semibold px-3 py-2 shadow-xs d-flex align-items-center gap-2 flex-shrink-0">
             <i class="bi bi-file-earmark-text text-secondary <?php echo $billType === 'non_gst' ? 'text-white' : ''; ?>"></i>
-            <span>Non-GST Bills (Retail Estimates)</span>
+            <span>Non-GST Bills</span>
             <span class="badge <?php echo $billType === 'non_gst' ? 'bg-white text-secondary' : 'bg-secondary-subtle text-secondary border border-secondary-subtle'; ?>"><?php echo number_format($stats['non_gst_bills_count'] ?? 0); ?></span>
         </a>
     </div>
 
     <!-- Quick Action: Export / Download & Create New Bill -->
-    <div class="d-flex align-items-center gap-2 flex-wrap">
-        <div class="dropdown">
-            <button class="btn btn-sm btn-outline-dark fw-semibold px-3 py-2 shadow-xs dropdown-toggle d-inline-flex align-items-center gap-1" data-bs-toggle="dropdown">
+    <div class="d-flex align-items-center gap-2">
+        <div class="dropdown flex-fill flex-lg-grow-0">
+            <button class="btn btn-sm btn-outline-dark fw-semibold px-3 py-2 shadow-xs dropdown-toggle d-inline-flex align-items-center justify-content-center gap-1 w-100" data-bs-toggle="dropdown">
                 <i class="bi bi-download"></i>
-                <span>Download / Export</span>
+                <span>Export</span>
             </button>
             <ul class="dropdown-menu dropdown-menu-end shadow-sm">
                 <li>
@@ -152,7 +152,7 @@ include __DIR__ . '/../../includes/header.php';
                 </li>
             </ul>
         </div>
-        <a href="<?php echo url('modules/billing/index.php?type=' . ($billType === 'non_gst' ? 'non_gst' : 'gst')); ?>" class="btn btn-sm btn-primary fw-semibold px-3 py-2 shadow-xs d-inline-flex align-items-center gap-1">
+        <a href="<?php echo url('modules/billing/index.php?type=' . ($billType === 'non_gst' ? 'non_gst' : 'gst')); ?>" class="btn btn-sm btn-primary fw-semibold px-3 py-2 shadow-xs d-inline-flex align-items-center justify-content-center gap-1 flex-fill flex-lg-grow-0 text-nowrap">
             <i class="bi bi-plus-lg"></i>
             <span>New <?php echo $billType === 'non_gst' ? 'Non-GST Bill' : ($billType === 'gst' ? 'GST Bill' : 'Bill'); ?></span>
         </a>
@@ -160,43 +160,43 @@ include __DIR__ . '/../../includes/header.php';
 </div>
 
 <!-- Statistics Cards -->
-<div class="row g-3 mb-4">
+<div class="row g-2 g-md-3 mb-3 mb-md-4">
     <?php if ($billType === 'gst'): ?>
-    <div class="col-xl-3 col-sm-6">
-        <div class="stat-card">
+    <div class="col-6 col-xl-3">
+        <div class="stat-card bill-stat-card h-100">
             <div class="stat-icon success">
                 <i class="bi bi-shield-check"></i>
             </div>
             <div class="stat-details">
                 <h3><?php echo number_format($stats['gst_bills_count'] ?? 0); ?></h3>
-                <p>GST Bills Generated</p>
+                <p>GST Bills</p>
             </div>
         </div>
     </div>
-    <div class="col-xl-3 col-sm-6">
-        <div class="stat-card">
+    <div class="col-6 col-xl-3">
+        <div class="stat-card bill-stat-card h-100">
             <div class="stat-icon success">
                 <i class="bi bi-cash-stack"></i>
             </div>
             <div class="stat-details">
                 <h3><?php echo formatCurrency($stats['gst_total_amount'] ?? 0); ?></h3>
-                <p>GST Invoiced Value</p>
+                <p>GST Value</p>
             </div>
         </div>
     </div>
-    <div class="col-xl-3 col-sm-6">
-        <div class="stat-card">
+    <div class="col-6 col-xl-3">
+        <div class="stat-card bill-stat-card h-100">
             <div class="stat-icon info">
                 <i class="bi bi-percent"></i>
             </div>
             <div class="stat-details">
                 <h3><?php echo formatCurrency($stats['gst_tax_collected'] ?? 0); ?></h3>
-                <p>Total GST Tax Collected</p>
+                <p>GST Tax</p>
             </div>
         </div>
     </div>
-    <div class="col-xl-3 col-sm-6">
-        <div class="stat-card">
+    <div class="col-6 col-xl-3">
+        <div class="stat-card bill-stat-card h-100">
             <div class="stat-icon <?php echo ($stats['total_due'] ?? 0) > 0 ? 'danger' : 'success'; ?>">
                 <i class="bi bi-hourglass-split"></i>
             </div>
@@ -204,46 +204,46 @@ include __DIR__ . '/../../includes/header.php';
                 <h3 class="<?php echo ($stats['total_due'] ?? 0) > 0 ? 'text-danger' : 'text-success'; ?>">
                     <?php echo formatCurrency($stats['total_due'] ?? 0); ?>
                 </h3>
-                <p>Pending Receivables Due</p>
+                <p>Pending Due</p>
             </div>
         </div>
     </div>
     <?php elseif ($billType === 'non_gst'): ?>
-    <div class="col-xl-3 col-sm-6">
-        <div class="stat-card">
+    <div class="col-6 col-xl-3">
+        <div class="stat-card bill-stat-card h-100">
             <div class="stat-icon secondary">
                 <i class="bi bi-file-earmark-text"></i>
             </div>
             <div class="stat-details">
                 <h3><?php echo number_format($stats['non_gst_bills_count'] ?? 0); ?></h3>
-                <p>Non-GST Bills (Estimates)</p>
+                <p>Non-GST Bills</p>
             </div>
         </div>
     </div>
-    <div class="col-xl-3 col-sm-6">
-        <div class="stat-card">
+    <div class="col-6 col-xl-3">
+        <div class="stat-card bill-stat-card h-100">
             <div class="stat-icon primary">
                 <i class="bi bi-cash-stack"></i>
             </div>
             <div class="stat-details">
                 <h3><?php echo formatCurrency($stats['non_gst_total_amount'] ?? 0); ?></h3>
-                <p>Non-GST Estimate Sales</p>
+                <p>Estimate Sales</p>
             </div>
         </div>
     </div>
-    <div class="col-xl-3 col-sm-6">
-        <div class="stat-card">
+    <div class="col-6 col-xl-3">
+        <div class="stat-card bill-stat-card h-100">
             <div class="stat-icon info">
                 <i class="bi bi-shield-slash"></i>
             </div>
             <div class="stat-details">
                 <h3>₹0.00</h3>
-                <p>Tax (Zero GST / Estimate)</p>
+                <p>Tax (Zero GST)</p>
             </div>
         </div>
     </div>
-    <div class="col-xl-3 col-sm-6">
-        <div class="stat-card">
+    <div class="col-6 col-xl-3">
+        <div class="stat-card bill-stat-card h-100">
             <div class="stat-icon <?php echo ($stats['total_due'] ?? 0) > 0 ? 'danger' : 'success'; ?>">
                 <i class="bi bi-hourglass-split"></i>
             </div>
@@ -251,46 +251,46 @@ include __DIR__ . '/../../includes/header.php';
                 <h3 class="<?php echo ($stats['total_due'] ?? 0) > 0 ? 'text-danger' : 'text-success'; ?>">
                     <?php echo formatCurrency($stats['total_due'] ?? 0); ?>
                 </h3>
-                <p>Pending Receivables Due</p>
+                <p>Pending Due</p>
             </div>
         </div>
     </div>
     <?php else: ?>
-    <div class="col-xl-3 col-sm-6">
-        <div class="stat-card">
+    <div class="col-6 col-xl-3">
+        <div class="stat-card bill-stat-card h-100">
             <div class="stat-icon primary">
                 <i class="bi bi-receipt"></i>
             </div>
             <div class="stat-details">
                 <h3><?php echo number_format($stats['total_bills'] ?? 0); ?></h3>
-                <p>Total Generated Bills</p>
+                <p>Total Bills</p>
             </div>
         </div>
     </div>
-    <div class="col-xl-3 col-sm-6">
-        <div class="stat-card">
+    <div class="col-6 col-xl-3">
+        <div class="stat-card bill-stat-card h-100">
             <div class="stat-icon success">
                 <i class="bi bi-shield-check"></i>
             </div>
             <div class="stat-details">
                 <h3><?php echo formatCurrency($stats['gst_total_amount'] ?? 0); ?></h3>
-                <p>GST Sales (<?php echo $stats['gst_bills_count']; ?> bills)</p>
+                <p>GST (<?php echo $stats['gst_bills_count']; ?> bills)</p>
             </div>
         </div>
     </div>
-    <div class="col-xl-3 col-sm-6">
-        <div class="stat-card">
+    <div class="col-6 col-xl-3">
+        <div class="stat-card bill-stat-card h-100">
             <div class="stat-icon info">
                 <i class="bi bi-file-earmark-text"></i>
             </div>
             <div class="stat-details">
                 <h3><?php echo formatCurrency($stats['non_gst_total_amount'] ?? 0); ?></h3>
-                <p>Non-GST Sales (<?php echo $stats['non_gst_bills_count']; ?> bills)</p>
+                <p>Non-GST (<?php echo $stats['non_gst_bills_count']; ?> bills)</p>
             </div>
         </div>
     </div>
-    <div class="col-xl-3 col-sm-6">
-        <div class="stat-card">
+    <div class="col-6 col-xl-3">
+        <div class="stat-card bill-stat-card h-100">
             <div class="stat-icon <?php echo ($stats['total_due'] ?? 0) > 0 ? 'danger' : 'success'; ?>">
                 <i class="bi bi-hourglass-split"></i>
             </div>
@@ -298,7 +298,7 @@ include __DIR__ . '/../../includes/header.php';
                 <h3 class="<?php echo ($stats['total_due'] ?? 0) > 0 ? 'text-danger' : 'text-success'; ?>">
                     <?php echo formatCurrency($stats['total_due'] ?? 0); ?>
                 </h3>
-                <p>Pending Receivables Due</p>
+                <p>Pending Due</p>
             </div>
         </div>
     </div>
@@ -306,29 +306,23 @@ include __DIR__ . '/../../includes/header.php';
 </div>
 
 <!-- Search & Filters -->
-<div class="card mb-4">
-    <div class="card-body">
-        <form method="GET" action="" class="row g-2 align-items-center">
-            <div class="col-md-3">
+<div class="card mb-3 mb-md-4">
+    <div class="card-body p-3">
+        <form method="GET" action="" class="row g-2 align-items-center bill-filter-form">
+            <div class="col-12 col-md-3">
                 <div class="input-group input-group-sm">
                     <span class="input-group-text"><i class="bi bi-search"></i></span>
                     <input type="text" class="form-control" name="search" placeholder="Invoice #, Customer, Mobile..." value="<?php echo sanitize($search); ?>">
                 </div>
             </div>
-            <div class="col-md-2">
+            <div class="col-6 col-md-2">
                 <select class="form-select form-select-sm" name="type" onchange="this.form.submit()">
                     <option value="" <?php echo empty($billType) ? 'selected' : ''; ?>>All Bill Types</option>
-                    <option value="gst" <?php echo $billType === 'gst' ? 'selected' : ''; ?>>🟢 GST Bills Only</option>
-                    <option value="non_gst" <?php echo $billType === 'non_gst' ? 'selected' : ''; ?>>📄 Non-GST Bills Only</option>
+                    <option value="gst" <?php echo $billType === 'gst' ? 'selected' : ''; ?>>🟢 GST Bills</option>
+                    <option value="non_gst" <?php echo $billType === 'non_gst' ? 'selected' : ''; ?>>📄 Non-GST</option>
                 </select>
             </div>
-            <div class="col-md-2">
-                <input type="date" class="form-control form-control-sm" name="start_date" placeholder="From date" value="<?php echo $startDate; ?>">
-            </div>
-            <div class="col-md-2">
-                <input type="date" class="form-control form-control-sm" name="end_date" placeholder="To date" value="<?php echo $endDate; ?>">
-            </div>
-            <div class="col-md-2">
+            <div class="col-6 col-md-2">
                 <select class="form-select form-select-sm" name="payment_status" onchange="this.form.submit()">
                     <option value="">Payment: All</option>
                     <option value="paid" <?php echo $paymentStatus === 'paid' ? 'selected' : ''; ?>>Paid</option>
@@ -336,12 +330,18 @@ include __DIR__ . '/../../includes/header.php';
                     <option value="unpaid" <?php echo $paymentStatus === 'unpaid' ? 'selected' : ''; ?>>Unpaid</option>
                 </select>
             </div>
-            <div class="col-md-1 d-flex gap-1">
-                <button type="submit" class="btn btn-sm btn-primary w-100" title="Apply Filters">
-                    <i class="bi bi-filter"></i>
+            <div class="col-6 col-md-2">
+                <input type="date" class="form-control form-control-sm" name="start_date" title="From date" value="<?php echo $startDate; ?>">
+            </div>
+            <div class="col-6 col-md-2">
+                <input type="date" class="form-control form-control-sm" name="end_date" title="To date" value="<?php echo $endDate; ?>">
+            </div>
+            <div class="col-12 col-md-1 d-flex gap-1">
+                <button type="submit" class="btn btn-sm btn-primary w-100 py-2 py-md-1" title="Apply Filters">
+                    <i class="bi bi-filter me-1 d-md-none"></i><span class="d-md-none">Apply Filters</span><i class="bi bi-filter d-none d-md-inline"></i>
                 </button>
                 <?php if ($search || $startDate || $endDate || $paymentStatus || $statusFilter || $billType): ?>
-                <a href="<?php echo url('modules/bill-history/index.php'); ?>" class="btn btn-sm btn-outline-secondary" title="Clear Filters">
+                <a href="<?php echo url('modules/bill-history/index.php'); ?>" class="btn btn-sm btn-outline-secondary py-2 py-md-1" title="Clear Filters">
                     <i class="bi bi-x-circle"></i>
                 </a>
                 <?php endif; ?>
@@ -350,10 +350,127 @@ include __DIR__ . '/../../includes/header.php';
     </div>
 </div>
 
-<!-- Invoices Table -->
+<!-- Invoices List -->
 <div class="card">
     <div class="card-body p-0">
-        <div class="table-container">
+        <!-- Mobile Card List (< 768px) -->
+        <div class="d-md-none">
+            <?php if (empty($invoices)): ?>
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-receipt fs-1 text-light d-block mb-2"></i>
+                No invoices found matching your filters.
+            </div>
+            <?php else: ?>
+            <?php foreach ($invoices as $inv):
+                $isCancelled = $inv['status'] === 'cancelled';
+            ?>
+            <div class="p-3 border-bottom bill-mobile-card <?php echo $isCancelled ? 'bg-light text-muted' : ''; ?>">
+                <!-- Top Row: Invoice # + Type + Date -->
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                    <div class="d-flex align-items-center gap-1 flex-wrap min-w-0">
+                        <a href="<?php echo url('modules/bill-history/view.php?id=' . $inv['id']); ?>" class="fw-bold text-primary text-decoration-none">
+                            <?php echo sanitize($inv['invoice_number']); ?>
+                        </a>
+                        <?php if ($inv['total_tax'] > 0 || $inv['invoice_type'] === 'tax_invoice'): ?>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size: 10px; padding: 2px 6px;">GST</span>
+                        <?php else: ?>
+                        <span class="badge bg-secondary-subtle text-dark border border-secondary-subtle" style="font-size: 10px; padding: 2px 6px;">Non-GST</span>
+                        <?php endif; ?>
+                        <?php if ($isCancelled): ?>
+                        <span class="badge bg-secondary" style="font-size: 10px;">Cancelled</span>
+                        <?php endif; ?>
+                    </div>
+                    <div class="text-muted fs-xs text-nowrap flex-shrink-0">
+                        <?php echo date('d M Y', strtotime($inv['invoice_date'])); ?> • <?php echo $inv['items_count']; ?> pcs
+                    </div>
+                </div>
+
+                <!-- Middle Row: Customer + Payment Status -->
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                    <div class="min-w-0">
+                        <strong class="text-dark d-block text-truncate"><?php echo sanitize($inv['customer_name'] ?: 'Cash Customer'); ?></strong>
+                        <?php if ($inv['customer_phone']): ?>
+                        <a href="tel:<?php echo sanitize($inv['customer_phone']); ?>" class="text-muted fs-xs text-decoration-none">
+                            <i class="bi bi-telephone me-1"></i><?php echo sanitize($inv['customer_phone']); ?>
+                        </a>
+                        <?php endif; ?>
+                    </div>
+                    <span class="status-badge <?php echo $inv['payment_status']; ?> flex-shrink-0">
+                        <?php echo ucfirst($inv['payment_status']); ?>
+                    </span>
+                </div>
+
+                <!-- Bottom Row: Amounts + Actions -->
+                <div class="d-flex align-items-center justify-content-between gap-2 pt-2 border-top border-light-subtle">
+                    <div class="d-flex align-items-center gap-3">
+                        <div>
+                            <span class="text-muted fs-xs d-block lh-1">Total</span>
+                            <strong class="text-dark fs-sm <?php echo $isCancelled ? 'text-decoration-line-through text-muted' : ''; ?>">
+                                <?php echo formatCurrency($inv['final_amount']); ?>
+                            </strong>
+                        </div>
+                        <?php if ($inv['due_amount'] > 0 && !$isCancelled): ?>
+                        <div>
+                            <span class="text-muted fs-xs d-block lh-1">Due</span>
+                            <span class="text-danger fw-bold fs-sm">₹<?php echo number_format($inv['due_amount'], 2); ?></span>
+                        </div>
+                        <?php endif; ?>
+                    </div>
+                    <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                        <a href="<?php echo url('modules/bill-history/view.php?id=' . $inv['id']); ?>" class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1 fw-semibold">
+                            <i class="bi bi-eye me-1"></i>View
+                        </a>
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-outline-secondary rounded-pill px-2 py-1" data-bs-toggle="dropdown" title="More options">
+                                <i class="bi bi-three-dots-vertical"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end action-dropdown">
+                                <li>
+                                    <a class="dropdown-item" href="<?php echo url('modules/bill-history/print.php?id=' . $inv['id'] . '&download=pdf'); ?>" target="_blank">
+                                        <i class="bi bi-file-earmark-pdf text-danger"></i> Download PDF
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" href="<?php echo url('modules/bill-history/export.php?id=' . $inv['id'] . '&format=csv'); ?>">
+                                        <i class="bi bi-file-earmark-spreadsheet text-success"></i> Download Excel/CSV
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" href="<?php echo url('modules/bill-history/print.php?id=' . $inv['id'] . '&format=a4'); ?>" target="_blank">
+                                        <i class="bi bi-printer text-primary"></i> Print A4 Invoice
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" href="<?php echo url('modules/bill-history/print.php?id=' . $inv['id'] . '&format=thermal'); ?>" target="_blank">
+                                        <i class="bi bi-receipt-cutoff text-info"></i> Print Thermal (80mm)
+                                    </a>
+                                </li>
+                                <?php if ($inv['due_amount'] > 0 && !$isCancelled): ?>
+                                <li>
+                                    <a class="dropdown-item" href="<?php echo url('modules/bill-history/add_payment.php?id=' . $inv['id']); ?>">
+                                        <i class="bi bi-cash-coin text-warning"></i> Record Due Payment
+                                    </a>
+                                </li>
+                                <?php endif; ?>
+                                <?php if (!$isCancelled && isAdmin()): ?>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <a class="dropdown-item text-danger" href="<?php echo url('modules/bill-history/cancel.php?id=' . $inv['id']); ?>" onclick="return confirm('Cancel invoice <?php echo $inv['invoice_number']; ?>? Stock will be automatically restored.');">
+                                        <i class="bi bi-x-circle"></i> Cancel Invoice
+                                    </a>
+                                </li>
+                                <?php endif; ?>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <?php endforeach; ?>
+            <?php endif; ?>
+        </div>
+
+        <!-- Desktop Table (>= 768px) -->
+        <div class="table-container d-none d-md-block">
             <table class="table align-middle mb-0">
                 <thead>
                     <tr>
@@ -494,6 +611,42 @@ include __DIR__ . '/../../includes/header.php';
         </div>
     </div>
 </div>
+
+<style>
+.bill-mobile-card:last-child {
+    border-bottom: none !important;
+}
+.bill-tabs-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+}
+.bill-tabs-scroll::-webkit-scrollbar {
+    display: none;
+}
+@media (max-width: 767.98px) {
+    .bill-stat-card {
+        padding: 12px !important;
+        gap: 10px !important;
+    }
+    .bill-stat-card .stat-icon {
+        width: 38px !important;
+        height: 38px !important;
+        font-size: 1rem !important;
+    }
+    .bill-stat-card .stat-details h3 {
+        font-size: 0.95rem !important;
+    }
+    .bill-stat-card .stat-details p {
+        font-size: 11px !important;
+    }
+    .bill-filter-form .form-control,
+    .bill-filter-form .form-select {
+        min-height: 40px;
+        font-size: 1rem;
+    }
+}
+</style>
 
 <?php include __DIR__ . '/../../includes/footer.php'; ?>
 

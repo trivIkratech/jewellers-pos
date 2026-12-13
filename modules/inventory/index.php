@@ -124,7 +124,7 @@ include __DIR__ . '/../../includes/header.php';
 </div>
 
 <?php if (!empty($_GET['new_id'])): ?>
-<div class="alert alert-success d-flex align-items-center justify-content-between p-3 mb-4 shadow-sm border-0 bg-success-subtle rounded-3">
+<div class="alert alert-success d-flex align-items-center justify-content-between flex-wrap gap-3 p-3 mb-4 shadow-sm border-0 bg-success-subtle rounded-3">
     <div class="d-flex align-items-center gap-3">
         <i class="bi bi-check-circle-fill text-success fs-2"></i>
         <div>
@@ -198,7 +198,7 @@ include __DIR__ . '/../../includes/header.php';
                 </form>
             </div>
 
-            <!-- Buttons (Desktop only - hidden on mobile) -->
+            <!-- Buttons (Desktop) -->
             <div class="col-12 col-xl-auto d-none d-md-flex gap-2 flex-wrap justify-content-xl-end">
                 <a href="<?php echo url('modules/inventory/print_bulk_qr.php'); ?>" target="_blank" class="btn btn-sm btn-outline-dark d-inline-flex align-items-center gap-1 shadow-xs fw-semibold">
                     <i class="bi bi-qr-code text-primary"></i>
@@ -214,12 +214,28 @@ include __DIR__ . '/../../includes/header.php';
                     <i class="bi bi-plus-lg me-1"></i> Add Product
                 </a>
             </div>
+
+            <!-- Buttons (Mobile < 768px) -->
+            <div class="col-12 d-flex d-md-none gap-2 flex-wrap pt-1">
+                <a href="<?php echo url('modules/inventory/add.php'); ?>" class="btn btn-sm btn-primary flex-grow-1 d-inline-flex align-items-center justify-content-center gap-1">
+                    <i class="bi bi-plus-lg"></i> Add Product
+                </a>
+                <a href="<?php echo url('modules/inventory/categories.php'); ?>" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1">
+                    <i class="bi bi-tags"></i> Categories
+                </a>
+                <a href="<?php echo url('modules/inventory/transactions.php'); ?>" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1">
+                    <i class="bi bi-clock-history"></i> Stock Log
+                </a>
+                <a href="<?php echo url('modules/inventory/print_bulk_qr.php'); ?>" target="_blank" class="btn btn-sm btn-outline-dark d-inline-flex align-items-center gap-1">
+                    <i class="bi bi-qr-code text-primary"></i> Bulk QR
+                </a>
+            </div>
         </div>
     </div>
 </div>
 
 <!-- Bulk Selection Floating Toolbar -->
-<div id="bulkActionsBar" class="alert alert-primary py-2 px-3 mb-3 d-none align-items-center justify-content-between shadow-sm border-primary">
+<div id="bulkActionsBar" class="alert alert-primary py-2 px-3 mb-3 d-none align-items-center justify-content-between flex-wrap gap-2 shadow-sm border-primary">
     <div class="d-flex align-items-center gap-2">
         <i class="bi bi-check2-circle fs-5 text-primary"></i>
         <span class="fw-bold"><span id="selectedItemsCount">0</span> Jewellery items selected</span>
@@ -232,10 +248,141 @@ include __DIR__ . '/../../includes/header.php';
     </div>
 </div>
 
-<!-- Products Table -->
+<!-- Products Table & Mobile Card List -->
 <div class="card">
     <div class="card-body p-0">
-        <div class="table-container">
+        <!-- Mobile Card List (< 768px) -->
+        <div class="d-md-none">
+            <?php if (empty($products)): ?>
+            <div class="text-center py-5 px-3">
+                <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary-subtle text-primary mb-3 shadow-xs" style="width: 64px; height: 64px;">
+                    <i class="bi bi-gem fs-2"></i>
+                </div>
+                <h5 class="fw-bold text-dark mb-1">No jewellery items found</h5>
+                <p class="text-muted fs-sm mb-3">Try adjusting your search filters or register a new jewellery product to stock.</p>
+                <a href="<?php echo url('modules/inventory/add.php'); ?>" class="btn btn-primary px-4 py-2 rounded-pill fw-semibold shadow-sm d-inline-flex align-items-center gap-2">
+                    <i class="bi bi-plus-lg fs-6"></i>
+                    <span>Add Product</span>
+                </a>
+            </div>
+            <?php else: ?>
+            <?php foreach ($products as $p):
+                $isLowStock = (int)$p['stock_quantity'] <= (int)$p['min_stock_level'];
+                $isOut = (int)$p['stock_quantity'] <= 0;
+                $makingText = $p['making_charges_type'] === 'per_gram'
+                    ? '₹' . number_format($p['making_charges'], 2) . ' /g'
+                    : ($p['making_charges_type'] === 'percentage'
+                        ? $p['making_charges'] . '%'
+                        : '₹' . number_format($p['making_charges'], 2) . ' Fix');
+            ?>
+            <div class="p-3 border-bottom">
+                <!-- Row 1: Checkbox + Image + Name/Code + Stock Badge -->
+                <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
+                    <div class="d-flex align-items-start gap-2 min-w-0 flex-grow-1">
+                        <input type="checkbox" class="form-check-input mt-2 flex-shrink-0 product-select-checkbox" value="<?php echo $p['id']; ?>" onchange="updateSelectedCount()">
+                        <div style="width: 42px; height: 42px; background: #F4F6F9; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid #E5E7EB;">
+                            <?php if (!empty($p['image']) && file_exists(__DIR__ . '/../../' . $p['image'])): ?>
+                            <img src="<?php echo url($p['image']); ?>" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px;">
+                            <?php else: ?>
+                            <i class="bi bi-gem text-primary fs-5"></i>
+                            <?php endif; ?>
+                        </div>
+                        <div class="min-w-0">
+                            <strong class="text-dark d-block text-truncate"><?php echo sanitize($p['name']); ?></strong>
+                            <div class="d-flex flex-wrap align-items-center gap-1 mt-1">
+                                <span class="badge bg-light text-dark border"><?php echo sanitize($p['product_code']); ?></span>
+                                <?php if ($p['barcode']): ?>
+                                <small class="text-muted"><i class="bi bi-upc"></i> <?php echo sanitize($p['barcode']); ?></small>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex-shrink-0">
+                        <?php if ($isOut): ?>
+                            <span class="badge bg-danger">Out (0)</span>
+                        <?php elseif ($isLowStock): ?>
+                            <span class="badge bg-warning text-dark"><i class="bi bi-exclamation-triangle-fill me-1"></i><?php echo $p['stock_quantity']; ?> left</span>
+                        <?php else: ?>
+                            <span class="badge bg-success"><?php echo $p['stock_quantity']; ?> in stock</span>
+                        <?php endif; ?>
+                    </div>
+                </div>
+
+                <!-- Row 2: Key Specs Grid -->
+                <div class="row g-2 bg-light rounded-2 p-2 mb-2 fs-xs">
+                    <div class="col-6">
+                        <span class="text-muted d-block">Category &amp; Metal</span>
+                        <span class="fw-semibold text-dark"><?php echo sanitize($p['category_name'] ?: 'General'); ?></span>
+                        <span class="badge bg-primary-light text-primary ms-1"><?php echo ucfirst($p['metal_type']); ?> <?php echo sanitize($p['purity']); ?></span>
+                    </div>
+                    <div class="col-6 text-end">
+                        <span class="text-muted d-block">Selling Price</span>
+                        <strong class="text-primary fs-sm"><?php echo formatCurrency($p['selling_price']); ?></strong>
+                    </div>
+                    <div class="col-7">
+                        <span class="text-muted d-block">Weights</span>
+                        <strong class="text-dark"><?php echo formatWeight($p['net_weight']); ?></strong> <span class="text-muted">Net</span>
+                        <span class="text-muted">• <?php echo formatWeight($p['gross_weight']); ?> Gross</span>
+                    </div>
+                    <div class="col-5 text-end">
+                        <span class="text-muted d-block">Making</span>
+                        <span class="fw-semibold text-dark"><?php echo $makingText; ?></span>
+                    </div>
+                </div>
+
+                <!-- Row 3: Quick Actions -->
+                <div class="d-flex align-items-center justify-content-between gap-2">
+                    <div class="d-flex gap-1 flex-wrap">
+                        <button type="button" class="btn btn-xs btn-outline-secondary" onclick='openProductQrTag(<?php echo htmlspecialchars(json_encode([
+                            "name" => $p["name"],
+                            "code" => $p["product_code"],
+                            "barcode" => $p["barcode"],
+                            "metal" => ucfirst($p["metal_type"]),
+                            "purity" => $p["purity"],
+                            "weight" => formatWeight($p["net_weight"]),
+                            "gross" => formatWeight($p["gross_weight"]),
+                            "price" => formatCurrency($p["selling_price"])
+                        ]), ENT_QUOTES, "UTF-8"); ?>)'>
+                            <i class="bi bi-qr-code text-warning"></i> QR
+                        </button>
+                        <a href="<?php echo url('modules/inventory/stock_adjust.php?id=' . $p['id']); ?>" class="btn btn-xs btn-outline-success">
+                            <i class="bi bi-plus-slash-minus"></i> Stock
+                        </a>
+                        <a href="<?php echo url('modules/inventory/edit.php?id=' . $p['id']); ?>" class="btn btn-xs btn-outline-primary">
+                            <i class="bi bi-pencil"></i> Edit
+                        </a>
+                    </div>
+                    <div class="dropdown">
+                        <button class="btn btn-xs btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">More</button>
+                        <ul class="dropdown-menu dropdown-menu-end action-dropdown">
+                            <li>
+                                <a class="dropdown-item" href="<?php echo url('modules/inventory/print_bulk_qr.php?ids=' . $p['id']); ?>" target="_blank">
+                                    <i class="bi bi-printer text-primary"></i> Print A4 Tag Sheet
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="<?php echo url('modules/inventory/transactions.php?product_id=' . $p['id']); ?>">
+                                    <i class="bi bi-clock-history text-info"></i> Movement Log
+                                </a>
+                            </li>
+                            <?php if (isAdmin()): ?>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item text-danger" href="<?php echo url('modules/inventory/delete.php?id=' . $p['id']); ?>" onclick="return confirm('Are you sure you want to delete this product?');">
+                                    <i class="bi bi-trash"></i> Delete Product
+                                </a>
+                            </li>
+                            <?php endif; ?>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <?php endforeach; ?>
+            <?php endif; ?>
+        </div>
+
+        <!-- Desktop Table (>= 768px) -->
+        <div class="table-container d-none d-md-block">
             <table class="table align-middle">
                 <thead>
                     <tr>
