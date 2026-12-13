@@ -1,6 +1,6 @@
 <?php
 /**
- * Delete Employee
+ * Delete Employee (POST + CSRF Protected)
  * Jewellery ERP Management System
  */
 require_once __DIR__ . '/../../config/database.php';
@@ -8,19 +8,31 @@ require_once __DIR__ . '/../../includes/auth.php';
 
 requireAdmin();
 
-$empId = (int)($_GET['id'] ?? 0);
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    redirect(url('modules/employees/index.php'), 'Invalid request method.', 'danger');
+}
+
+if (!verifyCSRFToken()) {
+    redirect(url('modules/employees/index.php'), 'Invalid or expired security token.', 'danger');
+}
+
+$empId = (int)($_POST['id'] ?? $_GET['id'] ?? 0);
 if ($empId <= 1) {
     redirect(url('modules/employees/index.php'), 'Primary admin employee cannot be deleted.', 'danger');
 }
 
 $pdo = getDBConnection();
 
-$stmt = $pdo->prepare("SELECT e.*, u.id as user_id FROM employees e LEFT JOIN users u ON e.id = u.employee_id WHERE e.id = ?");
+$stmt = $pdo->prepare("SELECT e.*, u.id as user_id, u.role as user_role FROM employees e LEFT JOIN users u ON e.id = u.employee_id WHERE e.id = ?");
 $stmt->execute([$empId]);
 $emp = $stmt->fetch();
 
 if (!$emp) {
     redirect(url('modules/employees/index.php'), 'Employee not found.', 'danger');
+}
+
+if ($emp['user_role'] === 'super_admin' && !isSuperAdmin()) {
+    redirect(url('modules/employees/index.php'), 'Only a Super Admin can delete a Super Admin account.', 'danger');
 }
 
 $pdo->beginTransaction();
@@ -42,6 +54,6 @@ try {
     redirect(url('modules/employees/index.php'), "Employee {$emp['first_name']} deleted successfully.");
 } catch (Exception $e) {
     $pdo->rollBack();
-    redirect(url('modules/employees/index.php'), 'Failed to delete employee: ' . $e->getMessage(), 'danger');
+    error_log("Employee delete error: " . $e->getMessage());
+    redirect(url('modules/employees/index.php'), 'Failed to delete employee. Please try again.', 'danger');
 }
-

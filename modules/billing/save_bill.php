@@ -3,13 +3,10 @@
  * Save Bill Transaction Processor
  * Jewellery ERP Management System
  */
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../includes/auth.php';
 
-requireLogin();
+requireModuleAccess('billing');
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     redirect(url('modules/billing/index.php'), 'Invalid request method.', 'danger');
@@ -62,17 +59,17 @@ foreach ($items as $item) {
     $purity = trim($item['purity'] ?? '22K');
     $hsnCode = trim($item['hsn_code'] ?? '7113');
     $qty = max(1, (int) ($item['quantity'] ?? 1));
-    $grossWeight = (float) ($item['gross_weight'] ?? 0);
-    $stoneWeight = (float) ($item['stone_weight'] ?? 0);
+    $grossWeight = max(0, (float) ($item['gross_weight'] ?? 0));
+    $stoneWeight = max(0, (float) ($item['stone_weight'] ?? 0));
     $netWeight = max(0, (float) ($item['net_weight'] ?? ($grossWeight - $stoneWeight)));
-    $ratePerGram = (float) ($item['rate_per_gram'] ?? 0);
+    $ratePerGram = max(0, (float) ($item['rate_per_gram'] ?? 0));
 
     // Metal value
     $metalValue = round($netWeight * $ratePerGram, 2);
 
     // Making charges
-    $makingType = in_array($item['making_charges_type'] ?? '', ['per_gram', 'percentage', 'fixed']) ? $item['making_charges_type'] : 'per_gram';
-    $makingRate = (float) ($item['making_charges_rate'] ?? 0);
+    $makingType = in_array($item['making_charges_type'] ?? '', ['per_gram', 'percentage', 'fixed'], true) ? $item['making_charges_type'] : 'per_gram';
+    $makingRate = max(0, (float) ($item['making_charges_rate'] ?? 0));
     if ($makingType === 'per_gram') {
         $makingCharges = round($netWeight * $makingRate, 2);
     } elseif ($makingType === 'percentage') {
@@ -121,9 +118,10 @@ foreach ($items as $item) {
 
 // Discount: Applied on (Metal Value + Working Charges)
 $rawSubtotalWithCharges = $subtotal + $totalMakingCharges;
-$discountType = in_array($_POST['discount_type'] ?? '', ['percentage', 'fixed']) ? $_POST['discount_type'] : 'fixed';
-$discountValue = (float) ($_POST['discount_value'] ?? 0);
+$discountType = in_array($_POST['discount_type'] ?? '', ['percentage', 'fixed'], true) ? $_POST['discount_type'] : 'fixed';
+$discountValue = max(0, (float) ($_POST['discount_value'] ?? 0));
 if ($discountType === 'percentage') {
+    $discountValue = min(100, $discountValue);
     $discountAmount = round(($rawSubtotalWithCharges * $discountValue) / 100, 2);
 } else {
     $discountAmount = min($rawSubtotalWithCharges, $discountValue);
@@ -485,6 +483,6 @@ try {
 } catch (Exception $e) {
     $pdo->rollBack();
     error_log("Bill creation error: " . $e->getMessage());
-    redirect(url('modules/billing/index.php'), 'Failed to create bill: ' . $e->getMessage(), 'danger');
+    redirect(url('modules/billing/index.php'), 'Failed to create bill. Please verify the details and try again.', 'danger');
 }
 

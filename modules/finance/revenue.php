@@ -38,8 +38,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     }
 }
 
-// Delete
-if (isset($_GET['delete'])) {
+// Delete (POST + CSRF)
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_GET['delete'])) {
+    if (!verifyCSRFToken()) {
+        redirect(url('modules/finance/revenue.php'), 'Invalid security token.', 'danger');
+    }
     $delId = (int)$_GET['delete'];
     $pdo->prepare("DELETE FROM revenue WHERE id = ?")->execute([$delId]);
     logAudit(getCurrentUserId(), 'delete', 'revenue', $delId);
@@ -139,9 +142,9 @@ include __DIR__ . '/../../includes/header.php';
                             <strong class="text-success fs-6"><?php echo formatCurrency($r['amount']); ?></strong>
                         </td>
                         <td class="text-end">
-                            <a href="<?php echo url('modules/finance/revenue.php?delete=' . $r['id']); ?>" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this revenue entry?');">
+                            <button type="button" class="btn btn-sm btn-outline-danger" onclick="return confirmDelete('Delete this revenue entry?', '<?php echo url('modules/finance/revenue.php?delete=' . $r['id']); ?>');">
                                 <i class="bi bi-trash"></i>
-                            </a>
+                            </button>
                         </td>
                     </tr>
                     <?php endforeach; ?>

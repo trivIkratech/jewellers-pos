@@ -7,7 +7,7 @@
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../includes/auth.php';
 
-requireLogin();
+requireAdmin();
 
 $pageTitle = 'Add Jewellery Product';
 $pdo = getDBConnection();
@@ -120,19 +120,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $productCode .= '-' . rand(10, 99);
             }
 
-            // Optional image upload
+            // Optional image upload (MIME + magic-byte + getimagesize validated)
             $imagePath = '';
-            if (!empty($_FILES['image']['name']) && $_FILES['image']['error'] === UPLOAD_ERR_OK) {
-                $ext = strtolower(pathinfo($_FILES['image']['name'], PATHINFO_EXTENSION));
-                $allowed = ['jpg', 'jpeg', 'png', 'webp'];
-                if (in_array($ext, $allowed)) {
-                    $filename = 'prod_' . time() . '_' . rand(100, 999) . '.' . $ext;
-                    $target = UPLOAD_DIR . $filename;
-                    if (move_uploaded_file($_FILES['image']['tmp_name'], $target)) {
-                        $imagePath = 'uploads/' . $filename;
-                    }
+            $uploadError = '';
+            if (!empty($_FILES['image']['name'])) {
+                $allowedImg = [
+                    'jpg'  => ['image/jpeg'],
+                    'jpeg' => ['image/jpeg'],
+                    'png'  => ['image/png'],
+                    'webp' => ['image/webp'],
+                ];
+                $up = handleSecureUpload($_FILES['image'], UPLOAD_DIR . 'products/', $allowedImg, 5242880, 'prod_');
+                if ($up['success']) {
+                    $imagePath = 'uploads/products/' . $up['filename'];
+                } elseif (!empty($up['error'])) {
+                    $uploadError = $up['error'];
                 }
             }
+
+            if ($uploadError !== '') {
+                $error = $uploadError;
+            } else {
 
             // Insert into products table
             $insertStmt = $pdo->prepare("INSERT INTO products (
@@ -170,6 +178,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             logAudit(getCurrentUserId(), 'create', 'products', $newProductId, null, ['code' => $productCode, 'name' => $name]);
 
             redirect(url('modules/inventory/index.php?new_id=' . $newProductId), "Product '{$name}' [{$productCode}] successfully added to inventory!");
+            }
         }
     }
 }

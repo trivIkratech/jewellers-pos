@@ -28,29 +28,41 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             $error = 'Please select an expense category and enter a valid expense amount.';
         } else {
             $receiptImage = '';
-            if (!empty($_FILES['receipt']['name']) && $_FILES['receipt']['error'] === UPLOAD_ERR_OK) {
-                $ext = strtolower(pathinfo($_FILES['receipt']['name'], PATHINFO_EXTENSION));
-                $allowed = ['jpg', 'jpeg', 'png', 'pdf'];
-                if (in_array($ext, $allowed)) {
-                    $filename = 'rcpt_' . time() . '_' . rand(100, 999) . '.' . $ext;
-                    if (move_uploaded_file($_FILES['receipt']['tmp_name'], UPLOAD_DIR . $filename)) {
-                        $receiptImage = 'uploads/' . $filename;
-                    }
+            $uploadError = '';
+            if (!empty($_FILES['receipt']['name'])) {
+                $allowedReceipts = [
+                    'jpg'  => ['image/jpeg'],
+                    'jpeg' => ['image/jpeg'],
+                    'png'  => ['image/png'],
+                    'pdf'  => ['application/pdf'],
+                ];
+                $up = handleSecureUpload($_FILES['receipt'], PRIVATE_UPLOAD_DIR . 'receipts/', $allowedReceipts, 5242880, 'rcpt_');
+                if ($up['success']) {
+                    $receiptImage = $up['filename'];
+                } elseif (!empty($up['error'])) {
+                    $uploadError = $up['error'];
                 }
             }
 
-            $stmt = $pdo->prepare("INSERT INTO expenses (category_id, amount, expense_date, payment_method, reference_number, description, receipt_image, created_by) 
-                                   VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
-            $stmt->execute([$categoryId, $amount, $expenseDate, $paymentMethod, $refNumber, $description, $receiptImage, getCurrentUserId()]);
+            if ($uploadError !== '') {
+                $error = $uploadError;
+            } else {
+                $stmt = $pdo->prepare("INSERT INTO expenses (category_id, amount, expense_date, payment_method, reference_number, description, receipt_image, created_by) 
+                                       VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+                $stmt->execute([$categoryId, $amount, $expenseDate, $paymentMethod, $refNumber, $description, $receiptImage, getCurrentUserId()]);
 
-            logAudit(getCurrentUserId(), 'create', 'expenses', $pdo->lastInsertId(), null, ['amount' => $amount, 'category_id' => $categoryId]);
-            redirect(url('modules/finance/expenses.php'), 'Expense recorded successfully!');
+                logAudit(getCurrentUserId(), 'create', 'expenses', $pdo->lastInsertId(), null, ['amount' => $amount, 'category_id' => $categoryId]);
+                redirect(url('modules/finance/expenses.php'), 'Expense recorded successfully!');
+            }
         }
     }
 }
 
-// Delete expense
-if (isset($_GET['delete'])) {
+// Delete expense (POST + CSRF)
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_GET['delete'])) {
+    if (!verifyCSRFToken()) {
+        redirect(url('modules/finance/expenses.php'), 'Invalid security token.', 'danger');
+    }
     $delId = (int)$_GET['delete'];
     $delStmt = $pdo->prepare("DELETE FROM expenses WHERE id = ?");
     $delStmt->execute([$delId]);
@@ -217,9 +229,14 @@ include __DIR__ . '/../../includes/header.php';
                             <strong class="text-danger fs-6"><?php echo formatCurrency($exp['amount']); ?></strong>
                         </td>
                         <td class="text-end">
-                            <a href="<?php echo url('modules/finance/expenses.php?delete=' . $exp['id']); ?>" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this expense?');" title="Delete">
-                                <i class="bi bi-trash"></i>
+                            <?php if (!empty($exp['receipt_image'])): ?>
+                            <a href="<?php echo url('download.php?type=receipt&file=' . urlencode(basename($exp['receipt_image']))); ?>" target="_blank" class="btn btn-sm btn-outline-secondary me-1" title="View Receipt">
+                                <i class="bi bi-paperclip"></i>
                             </a>
+                            <?php endif; ?>
+                            <button type="button" class="btn btn-sm btn-outline-danger" onclick="return confirmDelete('Delete this expense?', '<?php echo url('modules/finance/expenses.php?delete=' . $exp['id']); ?>');" title="Delete">
+                                <i class="bi bi-trash"></i>
+                            </button>
                         </td>
                     </tr>
                     <?php endforeach; ?>

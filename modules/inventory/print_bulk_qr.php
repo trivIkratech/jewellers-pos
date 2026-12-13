@@ -7,7 +7,7 @@
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../includes/auth.php';
 
-requireLogin();
+requireModuleAccess('inventory_view');
 
 $pdo = getDBConnection();
 $shopName = getSetting('shop_name', 'Sachin Jewellers');

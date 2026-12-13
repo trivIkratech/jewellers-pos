@@ -103,7 +103,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             } catch (Exception $e) {
                 $pdo->rollBack();
-                $error = 'Failed to cancel invoice: ' . $e->getMessage();
+                error_log("Invoice cancel error: " . $e->getMessage());
+                $error = 'Failed to cancel invoice. Please try again.';
             }
         }
     }

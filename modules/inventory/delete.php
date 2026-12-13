@@ -1,6 +1,6 @@
 <?php
 /**
- * Delete Product
+ * Delete Product (POST + CSRF Protected)
  * Jewellery ERP Management System
  */
 require_once __DIR__ . '/../../config/database.php';
@@ -8,7 +8,15 @@ require_once __DIR__ . '/../../includes/auth.php';
 
 requireAdmin();
 
-$productId = (int)($_GET['id'] ?? 0);
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    redirect(url('modules/inventory/index.php'), 'Invalid request method.', 'danger');
+}
+
+if (!verifyCSRFToken()) {
+    redirect(url('modules/inventory/index.php'), 'Invalid or expired security token.', 'danger');
+}
+
+$productId = (int)($_POST['id'] ?? $_GET['id'] ?? 0);
 $pdo = getDBConnection();
 
 $stmt = $pdo->prepare("SELECT id, name, product_code FROM products WHERE id = ?");
@@ -37,4 +45,3 @@ if ($hasInvoices) {
     logAudit(getCurrentUserId(), 'delete', 'products', $productId, ['name' => $product['name']]);
     redirect(url('modules/inventory/index.php'), "Product {$product['name']} deleted permanently.");
 }
-

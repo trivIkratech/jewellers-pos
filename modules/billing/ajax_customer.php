@@ -3,18 +3,10 @@
  * AJAX Customer Search & Quick Add
  * Jewellery ERP Management System
  */
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../includes/auth.php';
 
-header('Content-Type: application/json');
-
-if (!isLoggedIn()) {
-    echo json_encode(['error' => 'Unauthorized']);
-    exit;
-}
+requireApiAuth('billing');
 
 $pdo = getDBConnection();
 $action = $_GET['action'] ?? 'search';
@@ -41,7 +33,13 @@ if ($action === 'lookup_phone') {
     exit;
 }
 
-if ($action === 'quick_add' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($action === 'quick_add') {
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        jsonResponse(['success' => false, 'message' => 'POST method required.'], 405);
+    }
+    if (!verifyCSRFToken()) {
+        jsonResponse(['success' => false, 'message' => 'Invalid security token.'], 403);
+    }
     $name = trim($_POST['name'] ?? '');
     $phone = trim($_POST['phone'] ?? '');
     $email = trim($_POST['email'] ?? '');
@@ -51,8 +49,12 @@ if ($action === 'quick_add' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $state = trim($_POST['state'] ?? '');
     $pincode = trim($_POST['pincode'] ?? '');
     
-    if (empty($name) || empty($phone)) {
-        echo json_encode(['success' => false, 'message' => 'Customer name and phone number are required.']);
+    if (empty($name) || !isValidPhone($phone)) {
+        echo json_encode(['success' => false, 'message' => 'Valid customer name and phone number are required.']);
+        exit;
+    }
+    if (!isValidEmail($email)) {
+        echo json_encode(['success' => false, 'message' => 'Invalid email address format.']);
         exit;
     }
     

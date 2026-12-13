@@ -6,7 +6,7 @@
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../includes/auth.php';
 
-requireLogin();
+requireAdmin();
 
 $productId = (int)($_GET['id'] ?? 0);
 $pdo = getDBConnection();
@@ -63,15 +63,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $error = 'Product code "' . sanitize($productCode) . '" is already in use by another item.';
             } else {
                 $imagePath = $product['image'];
-                if (!empty($_FILES['image']['name']) && $_FILES['image']['error'] === UPLOAD_ERR_OK) {
-                    $ext = strtolower(pathinfo($_FILES['image']['name'], PATHINFO_EXTENSION));
-                    $allowed = ['jpg', 'jpeg', 'png', 'webp'];
-                    if (in_array($ext, $allowed)) {
-                        $filename = 'prod_' . time() . '_' . rand(100, 999) . '.' . $ext;
-                        $target = UPLOAD_DIR . $filename;
-                        if (move_uploaded_file($_FILES['image']['tmp_name'], $target)) {
-                            $imagePath = 'uploads/' . $filename;
-                        }
+                if (!empty($_FILES['image']['name'])) {
+                    $allowedImg = [
+                        'jpg'  => ['image/jpeg'],
+                        'jpeg' => ['image/jpeg'],
+                        'png'  => ['image/png'],
+                        'webp' => ['image/webp'],
+                    ];
+                    $up = handleSecureUpload($_FILES['image'], UPLOAD_DIR . 'products/', $allowedImg, 5242880, 'prod_');
+                    if ($up['success']) {
+                        $imagePath = 'uploads/products/' . $up['filename'];
+                    } elseif (!empty($up['error'])) {
+                        $error = $up['error'];
                     }
                 }
 

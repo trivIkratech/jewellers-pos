@@ -6,7 +6,7 @@
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../includes/auth.php';
 
-requireLogin();
+requireAdmin();
 
 $productId = (int)($_GET['id'] ?? 0);
 $pdo = getDBConnection();

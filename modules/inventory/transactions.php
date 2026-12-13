@@ -6,7 +6,7 @@
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../includes/auth.php';
 
-requireLogin();
+requireModuleAccess('inventory_view');
 
 $pageTitle = 'Stock Movement History';
 $pdo = getDBConnection();

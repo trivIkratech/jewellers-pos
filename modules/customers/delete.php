@@ -1,6 +1,6 @@
 <?php
 /**
- * Delete Customer
+ * Delete Customer (POST + CSRF Protected)
  * Jewellery ERP Management System
  */
 require_once __DIR__ . '/../../config/database.php';
@@ -8,7 +8,15 @@ require_once __DIR__ . '/../../includes/auth.php';
 
 requireAdmin();
 
-$customerId = (int)($_GET['id'] ?? 0);
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    redirect(url('modules/customers/index.php'), 'Invalid request method.', 'danger');
+}
+
+if (!verifyCSRFToken()) {
+    redirect(url('modules/customers/index.php'), 'Invalid or expired security token.', 'danger');
+}
+
+$customerId = (int)($_POST['id'] ?? $_GET['id'] ?? 0);
 $pdo = getDBConnection();
 
 $stmt = $pdo->prepare("SELECT id, name FROM customers WHERE id = ?");
@@ -37,4 +45,3 @@ if ($hasInvoices) {
     logAudit(getCurrentUserId(), 'delete', 'customers', $customerId, ['name' => $customer['name']]);
     redirect(url('modules/customers/index.php'), "Customer {$customer['name']} removed permanently.");
 }
-

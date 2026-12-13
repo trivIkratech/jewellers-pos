@@ -43,10 +43,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $createLogin = !empty($_POST['create_login']);
         $username = trim($_POST['username'] ?? '');
         $password = $_POST['password'] ?? '';
-        $role = in_array($_POST['role'] ?? '', ['admin', 'employee']) ? $_POST['role'] : 'employee';
+        $allowedRoles = isSuperAdmin() ? ['super_admin', 'admin', 'employee'] : ['admin', 'employee'];
+        $role = in_array($_POST['role'] ?? '', $allowedRoles, true) ? $_POST['role'] : 'employee';
 
-        if (empty($firstName) || empty($phone)) {
-            $error = 'First name and phone number are required.';
+        $pwErrors = (!empty($password)) ? validatePasswordStrength($password) : [];
+        if (empty($firstName) || !isValidPhone($phone)) {
+            $error = 'First name and a valid phone number are required.';
+        } elseif (!isValidEmail($email)) {
+            $error = 'Please enter a valid email address.';
+        } elseif ($createLogin && !$emp['user_account_id'] && empty($password)) {
+            $error = 'A strong password is required when creating a new login account.';
+        } elseif (!empty($pwErrors)) {
+            $error = implode(' ', $pwErrors);
+        } elseif ($emp['user_role'] === 'super_admin' && !isSuperAdmin()) {
+            $error = 'Only a Super Admin can modify a Super Admin account.';
         } else {
             $pdo->beginTransaction();
             try {
@@ -75,7 +85,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     if ($chkUser->fetch()) {
                         throw new Exception("Username {$username} is already taken.");
                     }
-                    $hash = password_hash($password ?: 'password123', PASSWORD_DEFAULT);
+                    $hash = password_hash($password, PASSWORD_DEFAULT);
                     $uStmt = $pdo->prepare("INSERT INTO users (username, password, role, employee_id, is_active) VALUES (?, ?, ?, ?, 1)");
                     $uStmt->execute([$username, $hash, $role, $empId]);
                     $newUserId = $pdo->lastInsertId();
@@ -88,7 +98,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 redirect(url('modules/employees/index.php'), "Employee {$firstName} updated successfully!");
             } catch (Exception $e) {
                 $pdo->rollBack();
-                $error = $e->getMessage();
+                error_log("Employee update error: " . $e->getMessage());
+                $error = 'Failed to update employee. Please try again.';
             }
         }
     }

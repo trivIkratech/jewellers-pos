@@ -33,17 +33,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         // Check if updating password
         if (!empty($newPassword)) {
+            $pwErrors = validatePasswordStrength($newPassword);
             if (empty($currentPassword)) {
                 $error = 'Please enter your current password to set a new password.';
             } elseif (!password_verify($currentPassword, $user['password'])) {
                 $error = 'Current password is incorrect.';
-            } elseif (strlen($newPassword) < 6) {
-                $error = 'New password must be at least 6 characters long.';
+            } elseif (!empty($pwErrors)) {
+                $error = implode(' ', $pwErrors);
             } elseif ($newPassword !== $confirmPassword) {
                 $error = 'New password and confirmation do not match.';
             } else {
                 $hash = password_hash($newPassword, PASSWORD_DEFAULT);
-                $pdo->prepare("UPDATE users SET password = ? WHERE id = ?")->execute([$hash, $currentUserId]);
+                try {
+                    $pdo->prepare("UPDATE users SET password = ?, force_password_change = 0 WHERE id = ?")->execute([$hash, $currentUserId]);
+                } catch (PDOException $e) {
+                    $pdo->prepare("UPDATE users SET password = ? WHERE id = ?")->execute([$hash, $currentUserId]);
+                }
+                $_SESSION['force_password_change'] = 0;
+                if (session_status() === PHP_SESSION_ACTIVE) {
+                    session_regenerate_id(true);
+                }
+                rotateCSRFToken();
                 logAudit($currentUserId, 'change_password', 'users', $currentUserId);
                 $success = 'Password changed successfully!';
             }
@@ -112,7 +122,7 @@ include __DIR__ . '/../../includes/header.php';
                     <div class="row g-2 mb-3">
                         <div class="col-6">
                             <label class="form-label">New Password</label>
-                            <input type="password" class="form-control" name="new_password" placeholder="Min. 6 characters">
+                            <input type="password" class="form-control" name="new_password" placeholder="Min 8 chars, mixed case, number &amp; symbol">
                         </div>
                         <div class="col-6">
                             <label class="form-label">Confirm New Password</label>

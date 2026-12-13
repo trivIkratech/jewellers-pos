@@ -1,21 +1,59 @@
 <?php
 /**
- * Database Configuration
+ * Database & Application Configuration
  * Jewellery ERP Management System
  */
 
-define('DB_HOST', '127.0.0.1');
-define('DB_NAME', 'jewellery_erp');
-define('DB_USER', 'root');
-define('DB_PASS', '');
+require_once __DIR__ . '/../includes/security.php';
+
+// Load optional local environment config (kept outside VCS in production)
+$__envConfig = [];
+$__envFile = __DIR__ . '/env.php';
+if (is_file($__envFile)) {
+    $loaded = require $__envFile;
+    if (is_array($loaded)) {
+        $__envConfig = $loaded;
+    }
+}
+
+$__env = static function (string $key, $default = '') use ($__envConfig) {
+    $val = getenv($key);
+    if ($val !== false && $val !== '') {
+        return $val;
+    }
+    return $GLOBALS['__envConfig'][$key] ?? $__envConfig[$key] ?? $default;
+};
+
+define('APP_ENV', $__env('APP_ENV', 'production'));
+define('DB_HOST', $__env('DB_HOST', '127.0.0.1'));
+define('DB_NAME', $__env('DB_NAME', 'jewellery_erp'));
+define('DB_USER', $__env('DB_USER', 'root'));
+define('DB_PASS', $__env('DB_PASS', ''));
 define('DB_CHARSET', 'utf8mb4');
+
+// Error handling & logging
+error_reporting(E_ALL);
+ini_set('display_errors', APP_ENV === 'development' ? '1' : '0');
+ini_set('log_errors', '1');
+$__logDir = __DIR__ . '/../storage/logs';
+if (!is_dir($__logDir)) {
+    @mkdir($__logDir, 0750, true);
+}
+if (is_dir($__logDir) && is_writable($__logDir)) {
+    ini_set('error_log', $__logDir . '/php_errors.log');
+}
+
+// Send HTTP security headers
+sendSecurityHeaders();
 
 // Application settings
 define('APP_NAME', 'Jewellery ERP');
 define('APP_VERSION', '1.0.0');
-define('APP_URL', 'http://localhost/POS-Jewellery');
+define('APP_URL', $__env('APP_URL', 'http://localhost/POS-Jewellery'));
 define('UPLOAD_DIR', __DIR__ . '/../uploads/');
+define('PRIVATE_UPLOAD_DIR', __DIR__ . '/../storage/uploads/');
 define('SESSION_TIMEOUT', 1800); // 30 minutes
+define('SESSION_ABSOLUTE_TIMEOUT', 43200); // 12 hours
 
 // CSRF Token name
 define('CSRF_TOKEN_NAME', 'csrf_token');
@@ -69,10 +107,10 @@ function getDBConnection() {
 
         if ($pdo === null) {
             error_log("Database connection failed: " . ($lastException ? $lastException->getMessage() : 'Unknown error'));
+            http_response_code(503);
             die('<div style="text-align:center;padding:50px;font-family:sans-serif;">
-                <h2>Database Connection Error</h2>
-                <p>Unable to connect to the database. Please check your configuration.</p>
-                <p style="color:#888;font-size:12px;">' . htmlspecialchars($lastException ? $lastException->getMessage() : '') . '</p>
+                <h2>Service Unavailable</h2>
+                <p>Unable to connect to the database. Please contact your system administrator.</p>
                 </div>');
         }
     }
@@ -154,8 +192,14 @@ function generateCSRFToken() {
 /**
  * Verify CSRF token
  */
-function verifyCSRFToken($token) {
-    return isset($_SESSION[CSRF_TOKEN_NAME]) && hash_equals($_SESSION[CSRF_TOKEN_NAME], $token);
+function verifyCSRFToken($token = null) {
+    if ($token === null) {
+        $token = getRequestCSRFToken();
+    }
+    return is_string($token)
+        && $token !== ''
+        && isset($_SESSION[CSRF_TOKEN_NAME])
+        && hash_equals($_SESSION[CSRF_TOKEN_NAME], $token);
 }
 
 /**
@@ -288,7 +332,8 @@ function generateInvoiceNumber($type = 'tax_invoice') {
         $defaultStart = (int) getSetting('invoice_start_number', '1000');
     }
     
-    $stmt = $pdo->query("SELECT MAX(CAST(SUBSTRING(invoice_number, LENGTH('$prefix') + 2) AS UNSIGNED)) as last_num FROM invoices WHERE invoice_number LIKE '{$prefix}-%'");
+    $stmt = $pdo->prepare("SELECT MAX(CAST(SUBSTRING(invoice_number, LENGTH(?) + 2) AS UNSIGNED)) as last_num FROM invoices WHERE invoice_number LIKE CONCAT(?, '-%')");
+    $stmt->execute([$prefix, $prefix]);
     $result = $stmt->fetch();
     $lastNum = $result['last_num'] ?? $defaultStart;
     $nextNum = $lastNum + 1;

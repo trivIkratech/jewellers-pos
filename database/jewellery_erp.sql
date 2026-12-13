@@ -43,9 +43,10 @@ CREATE TABLE users (
     id INT AUTO_INCREMENT PRIMARY KEY,
     username VARCHAR(50) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
-    role ENUM('admin', 'employee') NOT NULL DEFAULT 'employee',
+    role ENUM('super_admin', 'admin', 'employee') NOT NULL DEFAULT 'employee',
     employee_id INT DEFAULT NULL,
     is_active TINYINT(1) DEFAULT 1,
+    force_password_change TINYINT(1) NOT NULL DEFAULT 0,
     last_login DATETIME DEFAULT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -79,9 +80,9 @@ CREATE TABLE employees (
 -- Link users to employees
 ALTER TABLE users ADD FOREIGN KEY (employee_id) REFERENCES employees(id) ON DELETE SET NULL;
 
--- Default admin user (password: admin123)
-INSERT INTO users (username, password, role) VALUES
-('admin', '$2y$12$OzGO5B8QfilmyPgaGWMwzOqyiKdAwB8V6JbXIdOhr/0OR2hSaaGhS', 'admin');
+-- Default admin user (must change password on first login if seeded)
+INSERT INTO users (username, password, role, force_password_change) VALUES
+('admin', '$2y$12$OzGO5B8QfilmyPgaGWMwzOqyiKdAwB8V6JbXIdOhr/0OR2hSaaGhS', 'super_admin', 1);
 
 -- ============================================================
 -- 3. CUSTOMERS

@@ -30,12 +30,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $createLogin = !empty($_POST['create_login']);
         $username = trim($_POST['username'] ?? '');
         $password = $_POST['password'] ?? '';
-        $role = in_array($_POST['role'] ?? '', ['admin', 'employee']) ? $_POST['role'] : 'employee';
+        $allowedRoles = isSuperAdmin() ? ['super_admin', 'admin', 'employee'] : ['admin', 'employee'];
+        $role = in_array($_POST['role'] ?? '', $allowedRoles, true) ? $_POST['role'] : 'employee';
 
-        if (empty($firstName) || empty($phone)) {
-            $error = 'First name and phone number are required.';
+        $pwErrors = $createLogin ? validatePasswordStrength($password) : [];
+        if (empty($firstName) || !isValidPhone($phone)) {
+            $error = 'First name and a valid phone number are required.';
+        } elseif (!isValidEmail($email)) {
+            $error = 'Please enter a valid email address.';
         } elseif ($createLogin && (empty($username) || empty($password))) {
             $error = 'Username and password are required to create a login account.';
+        } elseif ($createLogin && !empty($pwErrors)) {
+            $error = implode(' ', $pwErrors);
         } else {
             // If creating login, check unique username
             $usernameExists = false;
@@ -75,7 +81,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     redirect(url('modules/employees/index.php'), "Employee {$firstName} {$lastName} created successfully!");
                 } catch (Exception $e) {
                     $pdo->rollBack();
-                    $error = 'Failed to create employee: ' . $e->getMessage();
+                    error_log("Employee create error: " . $e->getMessage());
+                    $error = 'Failed to create employee. Please try again.';
                 }
             }
         }

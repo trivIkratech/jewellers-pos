@@ -2182,6 +2182,7 @@ function submitQuickCustomer() {
     formData.append("address", document.getElementById("qc_address").value.trim());
     formData.append("city", document.getElementById("qc_city").value.trim());
     formData.append("gstin", document.getElementById("qc_gstin").value.trim());
+    formData.append("csrf_token", getCsrfToken());
     
     fetch("' . url('modules/billing/ajax_customer.php?action=quick_add') . '", {
         method: "POST",
@@ -2273,6 +2274,7 @@ function requestDiscountApproval() {
     formData.append("discount_type", type);
     formData.append("discount_value", val);
     formData.append("reason", reason);
+    formData.append("csrf_token", getCsrfToken());
 
     fetch(\'' . url('modules/billing/ajax_discount_approval.php?action=request') . '\', {
         method: "POST",

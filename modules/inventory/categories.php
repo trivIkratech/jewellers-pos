@@ -32,9 +32,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     }
 }
 
-// Delete Category
-if (isset($_GET['delete'])) {
+// Delete Category (POST + CSRF)
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_GET['delete'])) {
     requireAdmin();
+    if (!verifyCSRFToken()) {
+        redirect(url('modules/inventory/categories.php'), 'Invalid security token.', 'danger');
+    }
     $delId = (int)$_GET['delete'];
     // Check if products exist in category
     $chk = $pdo->prepare("SELECT COUNT(*) as cnt FROM products WHERE category_id = ? AND is_active = 1");
@@ -153,9 +156,9 @@ include __DIR__ . '/../../includes/header.php';
                                 </td>
                                 <td class="text-end">
                                     <?php if ($cat['product_count'] == 0 && isAdmin()): ?>
-                                    <a href="<?php echo url('modules/inventory/categories.php?delete=' . $cat['id']); ?>" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this category?');">
+                                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="return confirmDelete('Delete this category?', '<?php echo url('modules/inventory/categories.php?delete=' . $cat['id']); ?>');">
                                         <i class="bi bi-trash"></i>
-                                    </a>
+                                    </button>
                                     <?php else: ?>
                                     <span class="text-muted fs-xs">-</span>
                                     <?php endif; ?>

@@ -3,12 +3,9 @@
  * Database Setup & Installation Wizard
  * Jewellery ERP Management System
  */
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
-
 require_once __DIR__ . '/config/database.php';
+require_once __DIR__ . '/includes/auth.php';
 
-$step = $_GET['step'] ?? '1';
 $message = '';
 $messageType = 'info';
 $installed = false;
@@ -16,20 +13,21 @@ $installed = false;
 // Attempt database connection
 $connected = false;
 $tablesCount = 0;
-$dbError = '';
 
 try {
     $dsn = "mysql:host=" . DB_HOST . ";charset=" . DB_CHARSET;
     $pdo = new PDO($dsn, DB_USER, DB_PASS, [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        PDO::ATTR_EMULATE_PREPARES => false,
     ]);
     $connected = true;
 
     // Check if database exists
-    $stmt = $pdo->query("SHOW DATABASES LIKE '" . DB_NAME . "'");
+    $stmt = $pdo->prepare("SELECT SCHEMA_NAME FROM INFORMATION_SCHEMA.SCHEMATA WHERE SCHEMA_NAME = ?");
+    $stmt->execute([DB_NAME]);
     if ($stmt->fetch()) {
-        $pdo->exec("USE `" . DB_NAME . "`");
+        $pdo->exec("USE `" . str_replace('`', '', DB_NAME) . "`");
         $tStmt = $pdo->query("SHOW TABLES");
         $tables = $tStmt->fetchAll(PDO::FETCH_COLUMN);
         $tablesCount = count($tables);
@@ -38,53 +36,88 @@ try {
         }
     }
 } catch (PDOException $e) {
-    $dbError = $e->getMessage();
+    error_log("Setup connection error: " . $e->getMessage());
 }
 
-// Action: Run migration
+// Block installation actions once installed
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'install') {
-    if (!$connected) {
-        $message = "Cannot install: Unable to connect to MySQL host (" . DB_HOST . "). Error: " . $dbError;
+    if ($installed) {
+        http_response_code(403);
+        $message = "Installation is locked because the application is already initialized.";
+        $messageType = 'danger';
+    } elseif (!verifyCSRFToken($_POST['csrf_token'] ?? '')) {
+        $message = "Invalid security token. Please refresh and try again.";
+        $messageType = 'danger';
+    } elseif (!$connected) {
+        $message = "Cannot install: Unable to connect to the database server. Check your environment configuration.";
         $messageType = 'danger';
     } else {
-        try {
-            // Read SQL file
-            $sqlFile = __DIR__ . '/database/jewellery_erp.sql';
-            if (!file_exists($sqlFile)) {
-                throw new Exception("Schema file database/jewellery_erp.sql not found.");
-            }
+        $adminUser = trim($_POST['admin_username'] ?? '');
+        $adminPass = $_POST['admin_password'] ?? '';
+        $adminPassConfirm = $_POST['admin_password_confirm'] ?? '';
 
-            // Create database if not exists
-            $pdo->exec("CREATE DATABASE IF NOT EXISTS `" . DB_NAME . "` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
-            $pdo->exec("USE `" . DB_NAME . "`");
-
-            // Execute SQL script
-            $sqlContent = file_get_contents($sqlFile);
-            
-            // Execute statements
-            $pdo->exec($sqlContent);
-
-            $message = "Database `" . DB_NAME . "` installed and initialized successfully with all tables and sample demonstration records!";
-            $messageType = 'success';
-            $installed = true;
-
-            // Re-count tables
-            $tStmt = $pdo->query("SHOW TABLES");
-            $tablesCount = count($tStmt->fetchAll(PDO::FETCH_COLUMN));
-
-        } catch (Exception $e) {
-            $message = "Installation error: " . $e->getMessage();
+        $pwErrors = validatePasswordStrength($adminPass);
+        if (!preg_match('/^[a-zA-Z0-9_]{3,50}$/', $adminUser)) {
+            $message = "Admin username must be 3-50 characters (letters, numbers, underscores only).";
             $messageType = 'danger';
+        } elseif (!empty($pwErrors)) {
+            $message = implode(' ', $pwErrors);
+            $messageType = 'danger';
+        } elseif ($adminPass !== $adminPassConfirm) {
+            $message = "Admin password and confirmation do not match.";
+            $messageType = 'danger';
+        } else {
+            try {
+                $sqlFile = __DIR__ . '/database/jewellery_erp.sql';
+                if (!is_file($sqlFile)) {
+                    throw new Exception("Schema file not found.");
+                }
+
+                $safeDbName = str_replace('`', '', DB_NAME);
+                $pdo->exec("CREATE DATABASE IF NOT EXISTS `{$safeDbName}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+                $pdo->exec("USE `{$safeDbName}`");
+
+                $sqlContent = file_get_contents($sqlFile);
+                $pdo->exec($sqlContent);
+
+                // Replace default admin password with the secure password chosen during setup
+                $hash = password_hash($adminPass, PASSWORD_DEFAULT);
+                $chk = $pdo->prepare("SELECT id FROM users WHERE username = 'admin' LIMIT 1");
+                $chk->execute();
+                if ($chk->fetch()) {
+                    $up = $pdo->prepare("UPDATE users SET username = ?, password = ?, role = 'super_admin', is_active = 1, force_password_change = 0 WHERE username = 'admin'");
+                    $up->execute([$adminUser, $hash]);
+                } else {
+                    $ins = $pdo->prepare("INSERT INTO users (username, password, role, is_active, force_password_change) VALUES (?, ?, 'super_admin', 1, 0)");
+                    $ins->execute([$adminUser, $hash]);
+                }
+
+                // Disable or require password rotation for any seeded demo staff accounts
+                $pdo->exec("UPDATE users SET is_active = 0, force_password_change = 1 WHERE username != " . $pdo->quote($adminUser));
+
+                $message = "Database initialized successfully and Super Admin account created.";
+                $messageType = 'success';
+                $installed = true;
+
+                $tStmt = $pdo->query("SHOW TABLES");
+                $tablesCount = count($tStmt->fetchAll(PDO::FETCH_COLUMN));
+            } catch (Exception $e) {
+                error_log("Setup installation error: " . $e->getMessage());
+                $message = "Installation failed. Please check server logs for details.";
+                $messageType = 'danger';
+            }
         }
     }
 }
+
+$csrfToken = generateCSRFToken();
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Setup & Installation - Jewellery ERP</title>
+    <title>Setup &amp; Installation - Jewellery ERP</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -117,24 +150,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                 <i class="bi bi-gem"></i>
             </div>
             <h3 class="fw-bold text-dark mb-1">Jewellery ERP System</h3>
-            <p class="text-muted fs-sm">Database Setup & Verification Wizard</p>
+            <p class="text-muted fs-sm">Database Setup &amp; Verification Wizard</p>
         </div>
 
         <?php if ($message): ?>
-        <div class="alert alert-<?php echo $messageType; ?> mb-4">
+        <div class="alert alert-<?php echo sanitize($messageType); ?> mb-4">
             <i class="bi bi-<?php echo $messageType === 'success' ? 'check-circle' : 'exclamation-triangle'; ?> me-2"></i>
-            <?php echo $message; ?>
+            <?php echo sanitize($message); ?>
         </div>
         <?php endif; ?>
 
+        <?php if ($installed): ?>
+        <div class="text-center">
+            <div class="alert alert-success py-3 mb-4">
+                <i class="bi bi-shield-lock-fill fs-4 text-success d-block mb-1"></i>
+                <strong>Setup Locked &amp; Ready</strong>
+                <div class="fs-sm mt-1">The database is already initialized. Public setup access is disabled for security.</div>
+            </div>
+
+            <a href="<?php echo url('login.php'); ?>" class="btn btn-primary btn-lg w-100 shadow-sm">
+                <i class="bi bi-box-arrow-in-right me-2"></i> Go to Application Login
+            </a>
+        </div>
+        <?php else: ?>
         <!-- System Checks -->
         <div class="card mb-4 bg-light border">
             <div class="card-body">
-                <h6 class="fw-bold mb-3">System & Connection Status</h6>
-                
+                <h6 class="fw-bold mb-3">System &amp; Connection Status</h6>
+
                 <div class="d-flex justify-content-between align-items-center mb-2">
                     <span>PHP Version (PHP 8.0+):</span>
-                    <span class="badge bg-success"><?php echo PHP_VERSION; ?></span>
+                    <span class="badge bg-success"><?php echo sanitize(PHP_VERSION); ?></span>
                 </div>
 
                 <div class="d-flex justify-content-between align-items-center mb-2">
@@ -147,7 +193,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                 </div>
 
                 <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span>MySQL Connection (<?php echo DB_HOST; ?>):</span>
+                    <span>Database Connection:</span>
                     <?php if ($connected): ?>
                     <span class="badge bg-success"><i class="bi bi-check me-1"></i>Connected</span>
                     <?php else: ?>
@@ -156,69 +202,46 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                 </div>
 
                 <div class="d-flex justify-content-between align-items-center">
-                    <span>Target Database (`<?php echo DB_NAME; ?>`):</span>
-                    <?php if ($installed): ?>
-                    <span class="badge bg-success"><?php echo $tablesCount; ?> Tables Active</span>
-                    <?php else: ?>
+                    <span>Target Database:</span>
                     <span class="badge bg-warning text-dark">Not initialized</span>
-                    <?php endif; ?>
                 </div>
-
-                <?php if ($dbError): ?>
-                <div class="mt-2 p-2 bg-white rounded border fs-xs text-danger">
-                    <strong>MySQL Notice:</strong> <?php echo sanitize($dbError); ?><br>
-                    <small class="text-muted">Ensure your MySQL service is started (e.g. in XAMPP, MAMP, or via `brew services start mysql`).</small>
-                </div>
-                <?php endif; ?>
             </div>
         </div>
 
-        <!-- Action Area -->
-        <?php if ($installed): ?>
-        <div class="text-center">
-            <div class="alert alert-success py-3 mb-4">
-                <i class="bi bi-check-circle-fill fs-4 text-success d-block mb-1"></i>
-                <strong>Jewellery ERP is Ready to Use!</strong>
-                <div class="fs-sm mt-1">All database tables and seed records are active.</div>
-            </div>
-
-            <div class="card bg-light border mb-4 text-start p-3 fs-sm">
-                <div class="fw-bold mb-1">Default Login Credentials:</div>
-                <div class="row g-2">
-                    <div class="col-6">
-                        <strong>Admin User:</strong><br>
-                        Username: <code>admin</code><br>
-                        Password: <code>admin123</code>
-                    </div>
-                    <div class="col-6">
-                        <strong>Sales Staff:</strong><br>
-                        Username: <code>employee</code><br>
-                        Password: <code>password123</code>
-                    </div>
-                </div>
-            </div>
-
-            <a href="<?php echo url('login.php'); ?>" class="btn btn-primary btn-lg w-100 shadow-sm">
-                <i class="bi bi-box-arrow-in-right me-2"></i> Launch Application Login
-            </a>
-        </div>
-        <?php else: ?>
         <form method="POST" action="">
             <input type="hidden" name="action" value="install">
-            <p class="fs-sm text-muted mb-3 text-center">
-                Click below to create the database <code><?php echo DB_NAME; ?></code> and import all 16 tables, metal rates, sample jewellery inventory, suppliers, and default admin user.
-            </p>
+            <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
+
+            <div class="card mb-3 border">
+                <div class="card-body">
+                    <h6 class="fw-bold mb-3">Create Initial Super Admin Account</h6>
+                    <div class="mb-3">
+                        <label class="form-label">Super Admin Username</label>
+                        <input type="text" class="form-control" name="admin_username" required pattern="[a-zA-Z0-9_]{3,50}" value="<?php echo sanitize($_POST['admin_username'] ?? ''); ?>" placeholder="e.g. store_owner">
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                            <label class="form-label">Password</label>
+                            <input type="password" class="form-control" name="admin_password" required minlength="8" placeholder="Min 8 chars, mixed case, number &amp; symbol">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Confirm Password</label>
+                            <input type="password" class="form-control" name="admin_password_confirm" required minlength="8">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <button type="submit" class="btn btn-primary btn-lg w-100 shadow-sm" <?php echo !$connected ? 'disabled' : ''; ?>>
-                <i class="bi bi-database-check me-2"></i> Initialize Database & Demo Records
+                <i class="bi bi-database-check me-2"></i> Initialize Database &amp; Create Super Admin
             </button>
         </form>
         <?php endif; ?>
 
         <div class="text-center mt-4 fs-xs text-muted">
-            Jewellery ERP Management System &bull; Core PHP 8+ & MySQL
+            Jewellery ERP Management System &bull; Core PHP 8+ &amp; MySQL
         </div>
     </div>
 
 </body>
 </html>
-

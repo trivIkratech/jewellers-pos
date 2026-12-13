@@ -3,25 +3,27 @@
  * Notifications AJAX Endpoint
  * Jewellery ERP Management System
  */
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
 require_once __DIR__ . '/../../../config/database.php';
 require_once __DIR__ . '/../../../includes/auth.php';
 
-header('Content-Type: application/json');
-
-if (!isLoggedIn()) {
-    echo json_encode(['error' => 'Unauthorized']);
-    exit;
-}
+requireApiAuth('dashboard');
 
 $currentUser = getCurrentUser();
 $pdo = getDBConnection();
 $action = $_GET['action'] ?? '';
 
 if ($action === 'mark_read') {
-    $stmt = $pdo->prepare("UPDATE notifications SET is_read = 1 WHERE user_id = ? OR user_id IS NULL");
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        jsonResponse(['success' => false, 'message' => 'POST method required.'], 405);
+    }
+    if (!verifyCSRFToken()) {
+        jsonResponse(['success' => false, 'message' => 'Invalid security token.'], 403);
+    }
+    if (isAdmin()) {
+        $stmt = $pdo->prepare("UPDATE notifications SET is_read = 1 WHERE user_id = ? OR user_id IS NULL");
+    } else {
+        $stmt = $pdo->prepare("UPDATE notifications SET is_read = 1 WHERE user_id = ?");
+    }
     $stmt->execute([$currentUser['id']]);
     echo json_encode(['success' => true]);
     exit;

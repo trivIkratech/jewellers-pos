@@ -7,7 +7,7 @@
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../includes/auth.php';
 
-requireLogin();
+requireModuleAccess('bill-history');
 
 $invoiceId = (int) ($_GET['id'] ?? 0);
 $format = trim($_GET['format'] ?? 'a4'); // 'a4' or 'thermal'

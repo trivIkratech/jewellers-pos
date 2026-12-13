@@ -3,9 +3,6 @@
  * Login Page
  * Jewellery ERP Management System
  */
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
 require_once __DIR__ . '/config/database.php';
 require_once __DIR__ . '/includes/auth.php';
 
@@ -28,11 +25,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif (empty($username) || empty($password)) {
         $error = 'Please enter both username and password.';
     } else {
-        if (authenticateUser($username, $password)) {
-            header('Location: ' . url('modules/dashboard/index.php'));
+        $authResult = authenticateUser($username, $password);
+        if ($authResult['success']) {
+            if (!empty($_SESSION['force_password_change'])) {
+                header('Location: ' . url('modules/settings/profile.php?force_change=1'));
+            } else {
+                header('Location: ' . url('modules/dashboard/index.php'));
+            }
             exit;
         } else {
-            $error = 'Invalid username or password.';
+            $error = $authResult['error'] ?: 'Invalid username or password.';
         }
     }
 }
@@ -211,7 +213,6 @@ $csrfToken = generateCSRFToken();
             </form>
 
             <div class="login-footer">
-                <p class="mb-1">Default Login: <strong>admin</strong> / <strong>admin123</strong></p>
                 <p>&copy; <?php echo date('Y'); ?> Jewellery ERP. All rights reserved.</p>
             </div>
         </div>

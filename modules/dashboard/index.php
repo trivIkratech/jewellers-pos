@@ -850,6 +850,7 @@ function submitAdminDiscountDecision(decision) {
     formData.append('approved_type', type);
     formData.append('approved_value', val);
     formData.append('admin_notes', notes);
+    formData.append('csrf_token', getCsrfToken());
 
     fetch('<?php echo url("modules/billing/ajax_discount_approval.php?action=admin_action"); ?>', {
         method: 'POST',

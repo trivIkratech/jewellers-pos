@@ -6,7 +6,7 @@
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../includes/auth.php';
 
-requireLogin();
+requireModuleAccess('customers');
 
 $customerId = (int)($_GET['id'] ?? 0);
 $pdo = getDBConnection();
@@ -37,8 +37,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $pan = trim($_POST['pan'] ?? '');
         $notes = trim($_POST['notes'] ?? '');
 
-        if (empty($name) || empty($phone)) {
-            $error = 'Customer name and phone number are required.';
+        if (empty($name) || !isValidPhone($phone)) {
+            $error = 'Valid customer name and phone number are required.';
+        } elseif (!isValidEmail($email)) {
+            $error = 'Please enter a valid email address.';
         } else {
             // Check if phone already exists for another customer
             $chk = $pdo->prepare("SELECT id FROM customers WHERE phone = ? AND id != ?");

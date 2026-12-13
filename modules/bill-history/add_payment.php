@@ -6,7 +6,7 @@
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../includes/auth.php';
 
-requireLogin();
+requireModuleAccess('bill-history');
 
 $invoiceId = (int)($_GET['id'] ?? 0);
 $pdo = getDBConnection();
@@ -35,46 +35,56 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'Invalid session token.';
     } else {
         $amount = (float)($_POST['amount'] ?? 0);
-        $payDate = !empty($_POST['payment_date']) ? $_POST['payment_date'] : date('Y-m-d');
-        $payMethod = $_POST['payment_method'] ?? 'cash';
+        $payDate = isValidDate($_POST['payment_date'] ?? '') ? $_POST['payment_date'] : date('Y-m-d');
+        $allowedMethods = ['cash', 'upi', 'card', 'bank_transfer', 'cheque', 'other'];
+        $payMethod = in_array($_POST['payment_method'] ?? '', $allowedMethods, true) ? $_POST['payment_method'] : 'cash';
         $refNo = trim($_POST['reference_number'] ?? '');
         $notes = trim($_POST['notes'] ?? '');
 
         if ($amount <= 0) {
             $error = 'Please enter a valid payment amount greater than zero.';
-        } elseif ($amount > (float)$invoice['due_amount']) {
-            $error = 'Payment amount cannot exceed the pending due balance of ₹' . number_format($invoice['due_amount'], 2);
         } else {
             $pdo->beginTransaction();
             try {
-                // 1. Insert into payments
-                $pStmt = $pdo->prepare("INSERT INTO payments (invoice_id, payment_date, amount, payment_method, reference_number, notes, created_by) 
-                                        VALUES (?, ?, ?, ?, ?, ?, ?)");
-                $pStmt->execute([$invoiceId, $payDate, $amount, $payMethod, $refNo, $notes, getCurrentUserId()]);
+                // Re-lock invoice row inside transaction to prevent concurrent overpayment
+                $lockStmt = $pdo->prepare("SELECT * FROM invoices WHERE id = ? FOR UPDATE");
+                $lockStmt->execute([$invoiceId]);
+                $lockedInv = $lockStmt->fetch();
+                if (!$lockedInv || $lockedInv['status'] === 'cancelled' || $amount > (float)$lockedInv['due_amount']) {
+                    $pdo->rollBack();
+                    $error = 'Payment amount exceeds current pending due balance or invoice is invalid.';
+                } else {
+                    // 1. Insert into payments
+                    $pStmt = $pdo->prepare("INSERT INTO payments (invoice_id, payment_date, amount, payment_method, reference_number, notes, created_by) 
+                                            VALUES (?, ?, ?, ?, ?, ?, ?)");
+                    $pStmt->execute([$invoiceId, $payDate, $amount, $payMethod, $refNo, $notes, getCurrentUserId()]);
 
-                // 2. Update invoice paid & due
-                $newPaid = (float)$invoice['paid_amount'] + $amount;
-                $newDue = max(0, (float)$invoice['due_amount'] - $amount);
-                $newStatus = $newDue <= 0 ? 'paid' : 'partial';
+                    // 2. Update invoice paid & due
+                    $newPaid = (float)$lockedInv['paid_amount'] + $amount;
+                    $newDue = max(0, (float)$lockedInv['due_amount'] - $amount);
+                    $newStatus = $newDue <= 0 ? 'paid' : 'partial';
 
-                $uInv = $pdo->prepare("UPDATE invoices SET paid_amount = ?, due_amount = ?, payment_status = ? WHERE id = ?");
-                $uInv->execute([$newPaid, $newDue, $newStatus, $invoiceId]);
+                    $uInv = $pdo->prepare("UPDATE invoices SET paid_amount = ?, due_amount = ?, payment_status = ? WHERE id = ?");
+                    $uInv->execute([$newPaid, $newDue, $newStatus, $invoiceId]);
 
-                // 3. Update customer outstanding balance
-                if ($invoice['customer_id']) {
-                    $uCust = $pdo->prepare("UPDATE customers SET outstanding_balance = GREATEST(0, outstanding_balance - ?) WHERE id = ?");
-                    $uCust->execute([$amount, $invoice['customer_id']]);
+                    // 3. Update customer outstanding balance
+                    if ($lockedInv['customer_id']) {
+                        $uCust = $pdo->prepare("UPDATE customers SET outstanding_balance = GREATEST(0, outstanding_balance - ?) WHERE id = ?");
+                        $uCust->execute([$amount, $lockedInv['customer_id']]);
+                    }
+
+                    // 4. Audit Log
+                    logAudit(getCurrentUserId(), 'payment', 'invoices', $invoiceId, ['due' => $lockedInv['due_amount']], ['paid' => $amount, 'new_due' => $newDue]);
+
+                    $pdo->commit();
+                    redirect(url('modules/bill-history/view.php?id=' . $invoiceId), "Payment of ₹" . number_format($amount, 2) . " recorded successfully!");
                 }
-
-                // 4. Audit Log
-                logAudit(getCurrentUserId(), 'payment', 'invoices', $invoiceId, ['due' => $invoice['due_amount']], ['paid' => $amount, 'new_due' => $newDue]);
-
-                $pdo->commit();
-                redirect(url('modules/bill-history/view.php?id=' . $invoiceId), "Payment of ₹" . number_format($amount, 2) . " recorded successfully!");
-
             } catch (Exception $e) {
-                $pdo->rollBack();
-                $error = 'Failed to record payment: ' . $e->getMessage();
+                if ($pdo->inTransaction()) {
+                    $pdo->rollBack();
+                }
+                error_log("Add payment error: " . $e->getMessage());
+                $error = 'Failed to record payment. Please try again.';
             }
         }
     }

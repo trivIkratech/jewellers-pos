@@ -4,6 +4,21 @@
 
 const BASE_URL = window.location.pathname.startsWith('/POS-Jewellery') ? '/POS-Jewellery' : '';
 
+function getCsrfToken() {
+    const meta = document.querySelector('meta[name="csrf-token"]');
+    return meta ? meta.getAttribute('content') : '';
+}
+
+function escapeHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+}
+
 // ---- Sidebar Toggle ----
 document.addEventListener('DOMContentLoaded', function() {
     const toggleBtn = document.getElementById('toggleSidebar');
@@ -56,6 +71,11 @@ function ajaxRequest(url, method, data, callback) {
     const xhr = new XMLHttpRequest();
     xhr.open(method, url, true);
     xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+
+    const csrfToken = getCsrfToken();
+    if (method === 'POST' && csrfToken) {
+        xhr.setRequestHeader('X-CSRF-Token', csrfToken);
+    }
     
     if (method === 'POST' && !(data instanceof FormData)) {
         xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
@@ -102,8 +122,8 @@ function loadNotifications() {
                                   'bi-info-circle text-primary bg-primary-light';
                 html += '<div class="notification-item ' + (notif.is_read ? '' : 'unread') + '">' +
                         '<div class="notif-icon ' + iconClass + '"><i class="bi ' + iconClass.split(' ')[0] + '"></i></div>' +
-                        '<div class="notif-content"><p>' + notif.title + '</p>' +
-                        '<div class="time">' + notif.time_ago + '</div></div></div>';
+                        '<div class="notif-content"><p>' + escapeHtml(notif.title) + '</p>' +
+                        '<div class="time">' + escapeHtml(notif.time_ago) + '</div></div></div>';
             });
             container.innerHTML = html;
         }
@@ -120,10 +140,22 @@ function markAllNotificationsRead() {
     });
 }
 
-// ---- Confirm Delete ----
+// ---- Confirm Delete (POST + CSRF) ----
 function confirmDelete(message, url) {
     if (confirm(message || 'Are you sure you want to delete this item?')) {
-        window.location.href = url;
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = url;
+        form.style.display = 'none';
+
+        const csrf = document.createElement('input');
+        csrf.type = 'hidden';
+        csrf.name = 'csrf_token';
+        csrf.value = getCsrfToken();
+        form.appendChild(csrf);
+
+        document.body.appendChild(form);
+        form.submit();
     }
     return false;
 }
@@ -153,10 +185,10 @@ function debounce(func, wait) {
 
 // ---- Show Toast ----
 function showToast(message, type) {
-    type = type || 'success';
+    type = String(type || 'success').replace(/[^a-z]/g, '') || 'success';
     const toastHtml = '<div class="position-fixed bottom-0 end-0 p-3" style="z-index:11">' +
         '<div class="toast show align-items-center text-bg-' + type + ' border-0" role="alert">' +
-        '<div class="d-flex"><div class="toast-body">' + message + '</div>' +
+        '<div class="d-flex"><div class="toast-body">' + escapeHtml(message) + '</div>' +
         '<button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>' +
         '</div></div></div>';
     

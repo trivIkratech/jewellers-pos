@@ -30,8 +30,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     }
 }
 
-// Delete category
-if (isset($_GET['delete'])) {
+// Delete category (POST + CSRF)
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_GET['delete'])) {
+    if (!verifyCSRFToken()) {
+        redirect(url('modules/finance/expense_categories.php'), 'Invalid security token.', 'danger');
+    }
     $delId = (int)$_GET['delete'];
     $chk = $pdo->prepare("SELECT COUNT(*) as cnt FROM expenses WHERE category_id = ?");
     $chk->execute([$delId]);
@@ -134,9 +137,9 @@ include __DIR__ . '/../../includes/header.php';
                                 </td>
                                 <td class="text-end">
                                     <?php if ($c['expense_count'] == 0): ?>
-                                    <a href="<?php echo url('modules/finance/expense_categories.php?delete=' . $c['id']); ?>" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this category?');">
+                                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="return confirmDelete('Delete this category?', '<?php echo url('modules/finance/expense_categories.php?delete=' . $c['id']); ?>');">
                                         <i class="bi bi-trash"></i>
-                                    </a>
+                                    </button>
                                     <?php else: ?>
                                     <span class="text-muted fs-xs">-</span>
                                     <?php endif; ?>

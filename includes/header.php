@@ -28,7 +28,8 @@ try {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo $pageTitle ?? 'Jewellery ERP'; ?> - <?php echo getSetting('shop_name', 'Jewellery ERP'); ?></title>
+    <meta name="csrf-token" content="<?php echo generateCSRFToken(); ?>">
+    <title><?php echo sanitize($pageTitle ?? 'Jewellery ERP'); ?> - <?php echo sanitize(getSetting('shop_name', 'Jewellery ERP')); ?></title>
     
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -63,7 +64,7 @@ try {
                 <button class="btn-toggle-sidebar" id="toggleSidebar">
                     <i class="bi bi-list"></i>
                 </button>
-                <h1 class="page-title"><?php echo $pageTitle ?? 'Dashboard'; ?></h1>
+                <h1 class="page-title"><?php echo sanitize($pageTitle ?? 'Dashboard'); ?></h1>
             </div>
             <div class="topbar-right">
                 <!-- Search -->
@@ -112,7 +113,12 @@ try {
                         <li><a class="dropdown-item" href="<?php echo url('modules/settings/profile.php'); ?>"><i class="bi bi-person me-2"></i>My Profile</a></li>
                         <li><a class="dropdown-item" href="<?php echo url('modules/settings/index.php'); ?>"><i class="bi bi-gear me-2"></i>Settings</a></li>
                         <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item text-danger" href="<?php echo url('logout.php'); ?>"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                        <li>
+                            <form method="POST" action="<?php echo url('logout.php'); ?>" class="m-0">
+                                <input type="hidden" name="csrf_token" value="<?php echo generateCSRFToken(); ?>">
+                                <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>Logout</button>
+                            </form>
+                        </li>
                     </ul>
                 </div>
             </div>
