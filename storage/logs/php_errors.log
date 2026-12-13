@@ -1,3 +1,7 @@
 [13-Dec-2026 12:56:54 UTC] Database connection failed: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
 [13-Dec-2026 13:02:44 UTC] Security schema check (login_attempts): SQLSTATE[42000]: Syntax error or access violation: 1142 CREATE command denied to user 'jewellery_app'@'localhost' for table `jewellery_erp`.`login_attempts`
 [13-Dec-2026 13:02:44 UTC] Rate limit check error: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'attempts' in 'SELECT'
+[13-Dec-2026 14:57:03 UTC] Security schema check (login_attempts): SQLSTATE[42000]: Syntax error or access violation: 1142 CREATE command denied to user 'jewellery_app'@'localhost' for table `jewellery_erp`.`login_attempts`
+[13-Dec-2026 14:57:03 UTC] Rate limit check error: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'attempts' in 'SELECT'
+[13-Dec-2026 15:38:27 UTC] Security schema check (login_attempts): SQLSTATE[42000]: Syntax error or access violation: 1142 CREATE command denied to user 'jewellery_app'@'localhost' for table `jewellery_erp`.`login_attempts`
+[13-Dec-2026 15:38:27 UTC] Rate limit check error: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'attempts' in 'SELECT'

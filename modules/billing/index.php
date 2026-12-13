@@ -501,7 +501,7 @@ include __DIR__ . '/../../includes/header.php';
                             <?php endforeach; ?>
                         </div>
                     </div>
-
+                </div><!-- /.card (Desktop Product Catalog) -->
                 </div><!-- /#billingStepScan -->
 
                 <!-- =============================================================== -->
