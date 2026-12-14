@@ -5,3 +5,4 @@
 [13-Dec-2026 14:57:03 UTC] Rate limit check error: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'attempts' in 'SELECT'
 [13-Dec-2026 15:38:27 UTC] Security schema check (login_attempts): SQLSTATE[42000]: Syntax error or access violation: 1142 CREATE command denied to user 'jewellery_app'@'localhost' for table `jewellery_erp`.`login_attempts`
 [13-Dec-2026 15:38:27 UTC] Rate limit check error: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'attempts' in 'SELECT'
+[14-Dec-2026 06:11:09 UTC] Database connection failed: SQLSTATE[HY000] [1045] Access denied for user 'jewellery_app'@'localhost' (using password: YES)
