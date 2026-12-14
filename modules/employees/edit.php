@@ -36,9 +36,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $address = trim($_POST['address'] ?? '');
         $designation = trim($_POST['designation'] ?? '');
         $department = trim($_POST['department'] ?? 'Sales');
-        $joiningDate = !empty($_POST['joining_date']) ? $_POST['joining_date'] : $emp['joining_date'];
-        $salary = (float)($_POST['salary'] ?? 0);
-        $status = in_array($_POST['status'] ?? '', ['active', 'inactive', 'terminated']) ? $_POST['status'] : 'active';
+        $joiningDate = isValidDate($_POST['joining_date'] ?? '') ? $_POST['joining_date'] : ($emp['joining_date'] ?: date('Y-m-d'));
+        $salary = max(0, (float)($_POST['salary'] ?? 0));
+        $status = in_array($_POST['status'] ?? '', ['active', 'inactive', 'terminated'], true) ? $_POST['status'] : 'active';
 
         $createLogin = !empty($_POST['create_login']);
         $username = trim($_POST['username'] ?? '');
@@ -234,6 +234,9 @@ include __DIR__ . '/../../includes/header.php';
                             <select class="form-select" name="role">
                                 <option value="employee" <?php echo $emp['user_role'] === 'employee' ? 'selected' : ''; ?>>Employee (Staff / Billing)</option>
                                 <option value="admin" <?php echo $emp['user_role'] === 'admin' ? 'selected' : ''; ?>>Admin (Full Access)</option>
+                                <?php if (isSuperAdmin()): ?>
+                                <option value="super_admin" <?php echo $emp['user_role'] === 'super_admin' ? 'selected' : ''; ?>>Super Admin</option>
+                                <?php endif; ?>
                             </select>
                         </div>
                     </div>

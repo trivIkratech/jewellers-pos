@@ -24,21 +24,25 @@ $todaySalesData = $todaySalesStmt->fetch();
 $todaySales = (float)$todaySalesData['total'];
 $todayBillsCount = (int)$todaySalesData['count'];
 
-// 2. Total Sales Revenue (All time or this month)
-$totalRevenueStmt = $pdo->query("SELECT COALESCE(SUM(final_amount), 0) as total FROM invoices WHERE status != 'cancelled'");
-$totalRevenue = (float)$totalRevenueStmt->fetch()['total'];
+// 2. Total Sales Revenue, Expenses, Net Profit (Admin Only)
+$grandRevenue = 0.0;
+$totalExpenses = 0.0;
+$netProfit = 0.0;
+if (isAdmin()) {
+    $totalRevenueStmt = $pdo->query("SELECT COALESCE(SUM(final_amount), 0) as total FROM invoices WHERE status != 'cancelled'");
+    $totalRevenue = (float)$totalRevenueStmt->fetch()['total'];
 
-// Other revenue
-$otherRevStmt = $pdo->query("SELECT COALESCE(SUM(amount), 0) as total FROM revenue");
-$totalOtherRevenue = (float)$otherRevStmt->fetch()['total'];
-$grandRevenue = $totalRevenue + $totalOtherRevenue;
+    $otherRevStmt = $pdo->query("SELECT COALESCE(SUM(amount), 0) as total FROM revenue");
+    $totalOtherRevenue = (float)$otherRevStmt->fetch()['total'];
+    $grandRevenue = $totalRevenue + $totalOtherRevenue;
 
-// 3. Total Expenses
-$totalExpensesStmt = $pdo->query("SELECT COALESCE(SUM(amount), 0) as total FROM expenses");
-$totalExpenses = (float)$totalExpensesStmt->fetch()['total'];
+    // 3. Total Expenses
+    $totalExpensesStmt = $pdo->query("SELECT COALESCE(SUM(amount), 0) as total FROM expenses");
+    $totalExpenses = (float)$totalExpensesStmt->fetch()['total'];
 
-// 4. Net Profit (Grand Revenue - Total Expenses)
-$netProfit = $grandRevenue - $totalExpenses;
+    // 4. Net Profit (Grand Revenue - Total Expenses)
+    $netProfit = $grandRevenue - $totalExpenses;
+}
 
 // 5. Total Customers
 $customersCountStmt = $pdo->query("SELECT COUNT(*) as total FROM customers WHERE is_active = 1");
@@ -66,12 +70,15 @@ $recentBillsStmt = $pdo->query("SELECT i.*, c.name as cust_name
                                ORDER BY i.created_at DESC LIMIT 6");
 $recentBills = $recentBillsStmt->fetchAll();
 
-// 9. Recent Expenses / Payments
-$recentExpensesStmt = $pdo->query("SELECT e.*, ec.name as category_name 
-                                  FROM expenses e 
-                                  LEFT JOIN expense_categories ec ON e.category_id = ec.id 
-                                  ORDER BY e.created_at DESC LIMIT 5");
-$recentExpenses = $recentExpensesStmt->fetchAll();
+// 9. Recent Expenses / Payments (Admin Only)
+$recentExpenses = [];
+if (isAdmin()) {
+    $recentExpensesStmt = $pdo->query("SELECT e.*, ec.name as category_name 
+                                      FROM expenses e 
+                                      LEFT JOIN expense_categories ec ON e.category_id = ec.id 
+                                      ORDER BY e.created_at DESC LIMIT 5");
+    $recentExpenses = $recentExpensesStmt->fetchAll();
+}
 
 // 10. Current Metal Rates
 $metalRates = getCurrentMetalRates();
@@ -79,32 +86,34 @@ $metalRates = getCurrentMetalRates();
 // 11. Live Business Alerts & Notifications for Mobile Feed
 $liveAlerts = [];
 
-// 0. Pending Discount Approval Requests (Top Priority Alert)
-try {
-    $pendingDiscStmt = $pdo->query("SELECT * FROM discount_approvals WHERE status = 'pending' ORDER BY created_at DESC LIMIT 5");
-    $pendingDiscounts = $pendingDiscStmt->fetchAll(PDO::FETCH_ASSOC);
-    foreach ($pendingDiscounts as $pDisc) {
-        $discLabel = $pDisc['requested_discount_type'] === 'percentage' 
-            ? $pDisc['requested_discount_value'] . '%' 
-            : '₹' . number_format($pDisc['requested_discount_value'], 2);
-        
-        $liveAlerts[] = [
-            'id' => $pDisc['id'],
-            'is_discount_request' => true,
-            'category' => 'Discount Approval',
-            'type' => 'warning',
-            'icon' => 'bi-percent',
-            'title' => 'Discount Request: ' . sanitize($pDisc['customer_name'] ?: 'Customer'),
-            'message' => 'Salesperson <strong>' . sanitize($pDisc['salesperson_name']) . '</strong> requested <strong>' . $discLabel . '</strong> (₹' . number_format($pDisc['requested_discount_amount'], 2) . ') on Subtotal ₹' . number_format($pDisc['bill_subtotal'], 2),
-            'badge' => 'Approval Needed',
-            'badge_class' => 'bg-warning text-dark',
-            'link' => '#',
-            'action_text' => 'Review / Edit',
-            'raw_discount_data' => $pDisc,
-            'time' => date('h:i A', strtotime($pDisc['created_at']))
-        ];
-    }
-} catch (Exception $e) {}
+// 0. Pending Discount Approval Requests (Top Priority Alert - Admin Only)
+if (isAdmin()) {
+    try {
+        $pendingDiscStmt = $pdo->query("SELECT * FROM discount_approvals WHERE status = 'pending' ORDER BY created_at DESC LIMIT 5");
+        $pendingDiscounts = $pendingDiscStmt->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($pendingDiscounts as $pDisc) {
+            $discLabel = $pDisc['requested_discount_type'] === 'percentage' 
+                ? (float)$pDisc['requested_discount_value'] . '%' 
+                : '₹' . number_format((float)$pDisc['requested_discount_value'], 2);
+            
+            $liveAlerts[] = [
+                'id' => (int)$pDisc['id'],
+                'is_discount_request' => true,
+                'category' => 'Discount Approval',
+                'type' => 'warning',
+                'icon' => 'bi-percent',
+                'title' => 'Discount Request: ' . sanitize($pDisc['customer_name'] ?: 'Customer'),
+                'message' => 'Salesperson <strong>' . sanitize($pDisc['salesperson_name']) . '</strong> requested <strong>' . sanitize($discLabel) . '</strong> (₹' . number_format((float)$pDisc['requested_discount_amount'], 2) . ') on Subtotal ₹' . number_format((float)$pDisc['bill_subtotal'], 2),
+                'badge' => 'Approval Needed',
+                'badge_class' => 'bg-warning text-dark',
+                'link' => '#',
+                'action_text' => 'Review / Edit',
+                'raw_discount_data' => $pDisc,
+                'time' => date('h:i A', strtotime($pDisc['created_at']))
+            ];
+        }
+    } catch (Exception $e) {}
+}
 
 // A. Low Stock Alerts
 foreach ($lowStockItems as $item) {
@@ -114,11 +123,11 @@ foreach ($lowStockItems as $item) {
         'type' => 'danger',
         'icon' => 'bi-exclamation-triangle-fill',
         'title' => 'Low Stock: ' . sanitize($item['name']),
-        'message' => 'Code: <strong>' . sanitize($item['product_code']) . '</strong> | ' . ($isOut ? '<span class="text-danger fw-bold">Out of stock (0 left)</span>' : '<span class="text-danger">' . $item['stock_quantity'] . ' pcs left</span> (Min: ' . $item['min_stock_level'] . ')'),
+        'message' => 'Code: <strong>' . sanitize($item['product_code']) . '</strong> | ' . ($isOut ? '<span class="text-danger fw-bold">Out of stock (0 left)</span>' : '<span class="text-danger">' . (int)$item['stock_quantity'] . ' pcs left</span> (Min: ' . (int)$item['min_stock_level'] . ')'),
         'badge' => $isOut ? 'Out of Stock' : 'Low Stock',
         'badge_class' => 'bg-danger text-white',
-        'link' => url('modules/inventory/stock_adjust.php?id=' . $item['id']),
-        'action_text' => '+ Restock',
+        'link' => isAdmin() ? url('modules/inventory/stock_adjust.php?id=' . (int)$item['id']) : url('modules/inventory/index.php'),
+        'action_text' => isAdmin() ? '+ Restock' : 'View Stock',
         'time' => 'Action required'
     ];
 }
@@ -160,15 +169,15 @@ if (!empty($recentBills)) {
     ];
 }
 
-// D. Recent Expense Notification
-if (!empty($recentExpenses)) {
+// D. Recent Expense Notification (Admin Only)
+if (isAdmin() && !empty($recentExpenses)) {
     $latestExp = $recentExpenses[0];
     $liveAlerts[] = [
         'category' => 'Expense',
         'type' => 'primary',
         'icon' => 'bi-cash-stack',
         'title' => 'Expense: ' . sanitize($latestExp['category_name'] ?: 'Recorded Expense'),
-        'message' => 'Amount: <strong class="text-danger">-₹' . number_format($latestExp['amount'], 2) . '</strong> | ' . strtoupper($latestExp['payment_method']),
+        'message' => 'Amount: <strong class="text-danger">-₹' . number_format((float)$latestExp['amount'], 2) . '</strong> | ' . sanitize(strtoupper($latestExp['payment_method'])),
         'badge' => 'Expense Entry',
         'badge_class' => 'bg-primary text-white',
         'link' => url('modules/finance/expenses.php'),
@@ -186,8 +195,8 @@ $liveAlerts[] = [
     'message' => 'Gold 24K: <strong>₹' . number_format($metalRates['gold_24k'] ?? 0, 2) . '/g</strong> | 22K: ₹' . number_format($metalRates['gold_22k'] ?? 0, 2) . ' | Silver: ₹' . number_format($metalRates['silver_999'] ?? 0, 2),
     'badge' => 'Today Rates',
     'badge_class' => 'bg-warning text-dark',
-    'link' => url('modules/settings/metal_rates.php'),
-    'action_text' => 'Update',
+    'link' => isAdmin() ? url('modules/settings/metal_rates.php') : url('modules/billing/index.php'),
+    'action_text' => isAdmin() ? 'Update' : 'Bill POS',
     'time' => date('d M Y')
 ];
 
@@ -383,9 +392,9 @@ include __DIR__ . '/../../includes/header.php';
                     </div>
                 </div>
             </div>
-            <?php if (!empty($alert['raw_discount_data'])): ?>
+            <?php if (!empty($alert['raw_discount_data']) && isAdmin()): ?>
             <div class="mobile-alert-action">
-                <button type="button" class="btn btn-xs btn-warning text-dark fw-bold text-nowrap px-2 py-1" style="font-size: 11px; border-radius: 6px;" onclick='openAdminDiscountModal(<?php echo json_encode($alert["raw_discount_data"]); ?>)'>
+                <button type="button" class="btn btn-xs btn-warning text-dark fw-bold text-nowrap px-2 py-1" style="font-size: 11px; border-radius: 6px;" onclick='openAdminDiscountModal(<?php echo htmlspecialchars(json_encode($alert["raw_discount_data"], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP), ENT_QUOTES, "UTF-8"); ?>)'>
                     <i class="bi bi-pencil-square me-1"></i>Review / Edit
                 </button>
             </div>
@@ -416,6 +425,7 @@ include __DIR__ . '/../../includes/header.php';
         </div>
     </div>
 
+    <?php if (isAdmin()): ?>
     <!-- Total Revenue -->
     <div class="col-xl-3 col-md-6">
         <div class="stat-card">
@@ -456,6 +466,7 @@ include __DIR__ . '/../../includes/header.php';
             </div>
         </div>
     </div>
+    <?php endif; ?>
 </div>
 
 <!-- Secondary Stats Grid (Desktop Only: d-none d-lg-flex hide-on-mobile) -->
@@ -649,9 +660,15 @@ include __DIR__ . '/../../includes/header.php';
                                     <span class="badge bg-danger"><?php echo $item['stock_quantity']; ?> left</span>
                                 </td>
                                 <td>
+                                    <?php if (isAdmin()): ?>
                                     <a href="<?php echo url('modules/inventory/stock_adjust.php?id=' . $item['id']); ?>" class="btn btn-sm btn-outline-primary">
                                         + Add Stock
                                     </a>
+                                    <?php else: ?>
+                                    <a href="<?php echo url('modules/inventory/index.php'); ?>" class="btn btn-sm btn-outline-secondary">
+                                        View
+                                    </a>
+                                    <?php endif; ?>
                                 </td>
                             </tr>
                             <?php endforeach; ?>
@@ -662,15 +679,14 @@ include __DIR__ . '/../../includes/header.php';
             </div>
         </div>
 
+        <?php if (isAdmin()): ?>
         <!-- Recent Expenses -->
         <div class="card">
             <div class="card-header">
                 <h6 class="mb-0 fw-bold">Recent Expenses</h6>
-                <?php if (isAdmin()): ?>
                 <a href="<?php echo url('modules/finance/expenses.php'); ?>" class="btn btn-sm btn-outline-secondary">
                     Manage
                 </a>
-                <?php endif; ?>
             </div>
             <div class="card-body p-0">
                 <div class="table-container">
@@ -685,7 +701,7 @@ include __DIR__ . '/../../includes/header.php';
                             <tr>
                                 <td>
                                     <div class="fw-semibold"><?php echo sanitize($exp['category_name'] ?: 'Expense'); ?></div>
-                                    <small class="text-muted"><?php echo date('d M Y', strtotime($exp['expense_date'])); ?> &bull; <?php echo strtoupper($exp['payment_method']); ?></small>
+                                    <small class="text-muted"><?php echo date('d M Y', strtotime($exp['expense_date'])); ?> &bull; <?php echo sanitize(strtoupper($exp['payment_method'])); ?></small>
                                 </td>
                                 <td class="text-end">
                                     <span class="text-danger fw-bold">-<?php echo formatCurrency($exp['amount']); ?></span>
@@ -698,9 +714,11 @@ include __DIR__ . '/../../includes/header.php';
                 </div>
             </div>
         </div>
+        <?php endif; ?>
     </div>
 </div>
 
+<?php if (isAdmin()): ?>
 <!-- Admin Discount Approval Modal -->
 <div class="modal fade" id="adminDiscountModal" tabindex="-1" aria-labelledby="adminDiscountModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
@@ -873,6 +891,7 @@ function submitAdminDiscountDecision(decision) {
     });
 }
 </script>
+<?php endif; ?>
 
 <?php
 $extraJS = '

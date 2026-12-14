@@ -17,30 +17,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!verifyCSRFToken($_POST['csrf_token'] ?? '')) {
         $error = 'Invalid security token. Please refresh and try again.';
     } else {
+        $shopEmail = trim($_POST['shop_email'] ?? '');
+        if (!isValidEmail($shopEmail)) {
+            $error = 'Please enter a valid official email address.';
+        } else {
         // 1. Business & Store Settings
         $settingsToUpdate = [
             'shop_name' => trim($_POST['shop_name'] ?? 'Sachin jewellers'),
             'shop_address' => trim($_POST['shop_address'] ?? ''),
             'shop_phone' => trim($_POST['shop_phone'] ?? ''),
-            'shop_email' => trim($_POST['shop_email'] ?? ''),
+            'shop_email' => $shopEmail,
             'shop_gstin' => trim($_POST['shop_gstin'] ?? ''),
             'currency_symbol' => trim($_POST['currency_symbol'] ?? '₹'),
-            'gst_rate' => trim($_POST['gst_rate'] ?? '3.00'),
-            'invoice_prefix' => trim($_POST['invoice_prefix'] ?? 'INV'),
-            'low_stock_threshold' => trim($_POST['low_stock_threshold'] ?? '3'),
+            'gst_rate' => (string)min(100, max(0, (float)($_POST['gst_rate'] ?? 3.00))),
+            'invoice_prefix' => preg_replace('/[^A-Za-z0-9_-]/', '', trim($_POST['invoice_prefix'] ?? 'INV')) ?: 'INV',
+            'low_stock_threshold' => (string)max(1, (int)($_POST['low_stock_threshold'] ?? 3)),
 
             // Working Charges / Making Charges (Amount ₹ or Percentage %)
-            'default_making_charges_type' => in_array($_POST['default_making_charges_type'] ?? '', ['per_gram', 'percentage', 'fixed']) ? $_POST['default_making_charges_type'] : 'per_gram',
-            'default_making_charges_rate' => (float)($_POST['default_making_charges_rate'] ?? 400.00),
+            'default_making_charges_type' => in_array($_POST['default_making_charges_type'] ?? '', ['per_gram', 'percentage', 'fixed'], true) ? $_POST['default_making_charges_type'] : 'per_gram',
+            'default_making_charges_rate' => max(0, (float)($_POST['default_making_charges_rate'] ?? 400.00)),
 
-            'gold_making_charges_type' => in_array($_POST['gold_making_charges_type'] ?? '', ['per_gram', 'percentage', 'fixed']) ? $_POST['gold_making_charges_type'] : 'per_gram',
-            'gold_making_charges_rate' => (float)($_POST['gold_making_charges_rate'] ?? 400.00),
+            'gold_making_charges_type' => in_array($_POST['gold_making_charges_type'] ?? '', ['per_gram', 'percentage', 'fixed'], true) ? $_POST['gold_making_charges_type'] : 'per_gram',
+            'gold_making_charges_rate' => max(0, (float)($_POST['gold_making_charges_rate'] ?? 400.00)),
 
-            'silver_making_charges_type' => in_array($_POST['silver_making_charges_type'] ?? '', ['per_gram', 'percentage', 'fixed']) ? $_POST['silver_making_charges_type'] : 'per_gram',
-            'silver_making_charges_rate' => (float)($_POST['silver_making_charges_rate'] ?? 25.00),
+            'silver_making_charges_type' => in_array($_POST['silver_making_charges_type'] ?? '', ['per_gram', 'percentage', 'fixed'], true) ? $_POST['silver_making_charges_type'] : 'per_gram',
+            'silver_making_charges_rate' => max(0, (float)($_POST['silver_making_charges_rate'] ?? 25.00)),
 
-            'platinum_making_charges_type' => in_array($_POST['platinum_making_charges_type'] ?? '', ['per_gram', 'percentage', 'fixed']) ? $_POST['platinum_making_charges_type'] : 'per_gram',
-            'platinum_making_charges_rate' => (float)($_POST['platinum_making_charges_rate'] ?? 750.00),
+            'platinum_making_charges_type' => in_array($_POST['platinum_making_charges_type'] ?? '', ['per_gram', 'percentage', 'fixed'], true) ? $_POST['platinum_making_charges_type'] : 'per_gram',
+            'platinum_making_charges_rate' => max(0, (float)($_POST['platinum_making_charges_rate'] ?? 750.00)),
         ];
 
         foreach ($settingsToUpdate as $key => $val) {
@@ -56,7 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'silver_925' => (float)($_POST['silver_925'] ?? 0),
             'platinum' => (float)($_POST['platinum'] ?? 0)
         ];
-        $effectiveDate = !empty($_POST['effective_date']) ? $_POST['effective_date'] : date('Y-m-d');
+        $effectiveDate = isValidDate($_POST['effective_date'] ?? '') ? $_POST['effective_date'] : date('Y-m-d');
 
         $stmt = $pdo->prepare("INSERT INTO metal_rates (metal_type, rate_per_gram, effective_date, created_by) VALUES (?, ?, ?, ?)");
         $rateUpdated = false;
@@ -73,6 +77,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         $success = 'Settings, Daily Metal Rates, and Working Charges updated successfully!';
+        }
     }
 }
 

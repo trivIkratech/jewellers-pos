@@ -210,16 +210,20 @@ include __DIR__ . '/../../includes/header.php';
                 <a href="<?php echo url('modules/inventory/categories.php'); ?>" class="btn btn-sm btn-outline-secondary">
                     <i class="bi bi-tags me-1"></i> Categories
                 </a>
+                <?php if (isAdmin()): ?>
                 <a href="<?php echo url('modules/inventory/add.php'); ?>" class="btn btn-sm btn-primary">
                     <i class="bi bi-plus-lg me-1"></i> Add Product
                 </a>
+                <?php endif; ?>
             </div>
 
             <!-- Buttons (Mobile < 768px) -->
             <div class="col-12 d-flex d-md-none gap-2 flex-wrap pt-1">
+                <?php if (isAdmin()): ?>
                 <a href="<?php echo url('modules/inventory/add.php'); ?>" class="btn btn-sm btn-primary flex-grow-1 d-inline-flex align-items-center justify-content-center gap-1">
                     <i class="bi bi-plus-lg"></i> Add Product
                 </a>
+                <?php endif; ?>
                 <a href="<?php echo url('modules/inventory/categories.php'); ?>" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1">
                     <i class="bi bi-tags"></i> Categories
                 </a>
@@ -345,12 +349,14 @@ include __DIR__ . '/../../includes/header.php';
                         ]), ENT_QUOTES, "UTF-8"); ?>)'>
                             <i class="bi bi-qr-code text-warning"></i> QR
                         </button>
+                        <?php if (isAdmin()): ?>
                         <a href="<?php echo url('modules/inventory/stock_adjust.php?id=' . $p['id']); ?>" class="btn btn-xs btn-outline-success">
                             <i class="bi bi-plus-slash-minus"></i> Stock
                         </a>
                         <a href="<?php echo url('modules/inventory/edit.php?id=' . $p['id']); ?>" class="btn btn-xs btn-outline-primary">
                             <i class="bi bi-pencil"></i> Edit
                         </a>
+                        <?php endif; ?>
                     </div>
                     <div class="dropdown">
                         <button class="btn btn-xs btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">More</button>
@@ -368,7 +374,7 @@ include __DIR__ . '/../../includes/header.php';
                             <?php if (isAdmin()): ?>
                             <li><hr class="dropdown-divider"></li>
                             <li>
-                                <a class="dropdown-item text-danger" href="<?php echo url('modules/inventory/delete.php?id=' . $p['id']); ?>" onclick="return confirm('Are you sure you want to delete this product?');">
+                                <a class="dropdown-item text-danger" href="#" onclick="return confirmDelete(<?php echo htmlspecialchars(json_encode('Are you sure you want to delete ' . $p['name'] . '?'), ENT_QUOTES, 'UTF-8'); ?>, <?php echo htmlspecialchars(json_encode(url('modules/inventory/delete.php?id=' . (int)$p['id'])), ENT_QUOTES, 'UTF-8'); ?>);">
                                     <i class="bi bi-trash"></i> Delete Product
                                 </a>
                             </li>
@@ -500,6 +506,7 @@ include __DIR__ . '/../../includes/header.php';
                                             <i class="bi bi-printer text-primary"></i> Print A4 Tag Sheet
                                         </a>
                                     </li>
+                                    <?php if (isAdmin()): ?>
                                     <li>
                                         <a class="dropdown-item" href="<?php echo url('modules/inventory/stock_adjust.php?id=' . $p['id']); ?>">
                                             <i class="bi bi-plus-slash-minus text-success"></i> Stock In / Out
@@ -510,6 +517,7 @@ include __DIR__ . '/../../includes/header.php';
                                             <i class="bi bi-pencil text-primary"></i> Edit Product
                                         </a>
                                     </li>
+                                    <?php endif; ?>
                                     <li>
                                         <a class="dropdown-item" href="<?php echo url('modules/inventory/transactions.php?product_id=' . $p['id']); ?>">
                                             <i class="bi bi-clock-history text-info"></i> Movement Log
@@ -518,7 +526,7 @@ include __DIR__ . '/../../includes/header.php';
                                     <?php if (isAdmin()): ?>
                                     <li><hr class="dropdown-divider"></li>
                                     <li>
-                                        <a class="dropdown-item text-danger" href="<?php echo url('modules/inventory/delete.php?id=' . $p['id']); ?>" onclick="return confirm('Are you sure you want to delete this product?');">
+                                        <a class="dropdown-item text-danger" href="#" onclick="return confirmDelete(<?php echo htmlspecialchars(json_encode('Are you sure you want to delete ' . $p['name'] . '?'), ENT_QUOTES, 'UTF-8'); ?>, <?php echo htmlspecialchars(json_encode(url('modules/inventory/delete.php?id=' . (int)$p['id'])), ENT_QUOTES, 'UTF-8'); ?>);">
                                             <i class="bi bi-trash"></i> Delete Product
                                         </a>
                                     </li>

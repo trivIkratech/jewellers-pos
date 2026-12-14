@@ -3,9 +3,6 @@
  * Export Invoices / Bills (CSV, Excel, PDF Report)
  * Jewellery ERP Management System
  */
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../includes/auth.php';
 
@@ -13,23 +10,28 @@ requireModuleAccess('bill-history');
 
 $pdo = getDBConnection();
 
-$format = strtolower(trim($_GET['format'] ?? 'csv')); // 'csv', 'xls', 'pdf'
-$type = strtolower(trim($_GET['type'] ?? 'all'));     // 'all', 'gst', 'non_gst'
+$rawFormat = strtolower(trim($_GET['format'] ?? 'csv'));
+$format = in_array($rawFormat, ['csv', 'xls', 'pdf'], true) ? $rawFormat : 'csv';
+$rawType = strtolower(trim($_GET['type'] ?? 'all'));
+$type = in_array($rawType, ['all', 'gst', 'non_gst'], true) ? $rawType : 'all';
 $invoiceId = !empty($_GET['id']) ? (int) $_GET['id'] : null;
 
 // Filters
 $search = trim($_GET['search'] ?? '');
-$startDate = trim($_GET['start_date'] ?? '');
-$endDate = trim($_GET['end_date'] ?? '');
-$paymentStatus = trim($_GET['payment_status'] ?? '');
-$statusFilter = trim($_GET['status'] ?? '');
+$startDate = isValidDate($_GET['start_date'] ?? '') ? $_GET['start_date'] : '';
+$endDate = isValidDate($_GET['end_date'] ?? '') ? $_GET['end_date'] : '';
+$rawPayStatus = trim($_GET['payment_status'] ?? '');
+$paymentStatus = in_array($rawPayStatus, ['paid', 'partial', 'unpaid'], true) ? $rawPayStatus : '';
+$rawStatusFilter = trim($_GET['status'] ?? '');
+$statusFilter = in_array($rawStatusFilter, ['finalized', 'cancelled'], true) ? $rawStatusFilter : '';
 
 $shopName = getSetting('shop_name', 'Sachin jewellers');
 $shopPhone = getSetting('shop_phone', '');
 $shopGstin = getSetting('shop_gstin', '');
 
 function writeCsvRow($handle, array $fields) {
-    fputcsv($handle, $fields, ',', '"', "\\");
+    $safe = array_map('sanitizeCsvCell', $fields);
+    fputcsv($handle, $safe, ',', '"', "\\");
 }
 
 function sanitizeFilename($string) {
@@ -510,7 +512,7 @@ function downloadReportPdf() {
     const element = document.getElementById('reportContent');
     const opt = {
         margin:       [8, 8, 8, 8],
-        filename:     '<?php echo $baseFilename; ?>.pdf',
+        filename:     <?php echo json_encode($baseFilename . '.pdf', JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>,
         image:        { type: 'jpeg', quality: 0.98 },
         html2canvas:  { scale: 2, useCORS: true },
         jsPDF:        { unit: 'mm', format: 'a4', orientation: 'landscape' }

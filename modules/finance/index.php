@@ -31,8 +31,8 @@ if ($period === 'today') {
 } elseif ($period === 'this_year') {
     $startDate = date('Y-01-01');
     $endDate = date('Y-12-31');
-} elseif ($period === 'custom' && $startDate && $endDate) {
-    // Custom dates preserved
+} elseif ($period === 'custom' && isValidDate($startDate) && isValidDate($endDate)) {
+    // Custom dates validated
 } else {
     $startDate = date('Y-m-01');
     $endDate = date('Y-m-t');

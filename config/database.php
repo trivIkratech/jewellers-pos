@@ -6,13 +6,20 @@
 
 require_once __DIR__ . '/../includes/security.php';
 
-// Load optional local environment config (kept outside VCS in production)
+// Load optional local environment config (prefer path outside public webroot)
 $__envConfig = [];
-$__envFile = __DIR__ . '/env.php';
-if (is_file($__envFile)) {
-    $loaded = require $__envFile;
-    if (is_array($loaded)) {
-        $__envConfig = $loaded;
+$__envCandidates = array_filter([
+    getenv('JEWELLERY_ERP_ENV_FILE') ?: null,
+    dirname(__DIR__, 2) . '/jewellery_erp_env.php',
+    __DIR__ . '/env.php',
+]);
+foreach ($__envCandidates as $__envFile) {
+    if (is_file($__envFile)) {
+        $loaded = require $__envFile;
+        if (is_array($loaded)) {
+            $__envConfig = $loaded;
+            break;
+        }
     }
 }
 

@@ -6,19 +6,21 @@
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../includes/auth.php';
 
-requireLogin();
+requireModuleAccess('inventory_view');
 
 $pageTitle = 'Jewellery Categories';
 $pdo = getDBConnection();
 $error = '';
 
-// Add Category
+// Add Category (Admin only)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'add') {
+    requireAdmin();
     if (!verifyCSRFToken($_POST['csrf_token'] ?? '')) {
         $error = 'Invalid token.';
     } else {
         $name = trim($_POST['name'] ?? '');
-        $metalType = trim($_POST['metal_type'] ?? 'gold');
+        $rawMetal = strtolower(trim($_POST['metal_type'] ?? 'gold'));
+        $metalType = in_array($rawMetal, ['gold', 'silver', 'diamond', 'platinum', 'other'], true) ? $rawMetal : 'gold';
         $desc = trim($_POST['description'] ?? '');
 
         if ($name) {
@@ -85,6 +87,7 @@ include __DIR__ . '/../../includes/header.php';
 <?php endif; ?>
 
 <div class="row g-4">
+    <?php if (isAdmin()): ?>
     <!-- Add Category Form -->
     <div class="col-lg-4">
         <div class="card">
@@ -124,9 +127,10 @@ include __DIR__ . '/../../includes/header.php';
             </div>
         </div>
     </div>
+    <?php endif; ?>
 
     <!-- Category List Table -->
-    <div class="col-lg-8">
+    <div class="<?php echo isAdmin() ? 'col-lg-8' : 'col-12'; ?>">
         <div class="card">
             <div class="card-body p-0">
                 <div class="table-container">

@@ -176,12 +176,10 @@ POS- Jewellery/
 
 ---
 
-## Default Login Credentials
+## Initial Setup & Roles
 
-| Role | Username | Password | Access Level |
-|---|---|---|---|
-| **Admin** | `admin` | `admin123` | Full access (Billing, Inventory, Staff, Finance, Settings, Audit) |
-| **Sales Staff** | `employee` | `password123` | Daily operations (Billing POS, Inventory view, Customers) |
+- **Super Admin**: Created interactively during first-time setup via `setup.php` (no hardcoded production credentials).
+- **Admin / Sales Staff**: Provisioned by Super Admin / Admin under **Employees -> Add Employee** with strong password policy enforcement.
 
 ---
 
@@ -189,21 +187,23 @@ POS- Jewellery/
 
 ### Option A: Using PHP Built-in Web Server
 1. Ensure MySQL server is running (e.g. via XAMPP, MAMP, or `brew services start mysql`).
-2. Open terminal in this folder and start PHP server:
+2. Copy `config/env.example.php` to an environment config file outside the public webroot (or `config/env.php`) and configure a dedicated least-privilege MySQL user (`database/least_privilege_user.sql`).
+3. Start PHP server:
    ```bash
-   php -S localhost:8000
+   php -S 127.0.0.1:8000
    ```
-3. Open your browser and navigate to:
-   ```
-   http://localhost:8000/setup.php
-   ```
-4. Click **Initialize Database & Demo Records** to automatically create the `jewellery_erp` database and populate tables.
-5. Log in with `admin` / `admin123`.
+4. Open `http://127.0.0.1:8000/setup.php` in your browser to initialize the database and create the initial **Super Admin** account.
+5. Once initialized, `setup.php` automatically locks itself. Log in at `http://127.0.0.1:8000/login.php`.
 
 ### Option B: Using XAMPP / WAMP / Apache
-1. Copy the folder `POS- Jewellery` to your web server root (e.g. `htdocs/POS-Jewellery`).
+1. Copy the folder to your web server root (e.g. `htdocs/POS-Jewellery`) and ensure `.htaccess` overrides are enabled (`AllowOverride All`).
 2. Start Apache and MySQL in XAMPP control panel.
-3. Open `http://localhost/POS-Jewellery/setup.php` in your browser.
-4. Follow the setup wizard or import `database/jewellery_erp.sql` via phpMyAdmin.
-5. Log in at `http://localhost/POS-Jewellery/login.php`.
+3. Open `http://localhost/POS-Jewellery/setup.php` in your browser to initialize the database and create the **Super Admin** account.
+4. Log in at `http://localhost/POS-Jewellery/login.php`.
+
+### Encrypted Database Backup & Restore (CLI)
+```bash
+php database/backup_restore.php backup /path/to/secure/backups/jewellery_backup.sql.enc "YOUR_STRONG_PASSPHRASE"
+php database/backup_restore.php restore /path/to/secure/backups/jewellery_backup.sql.enc "YOUR_STRONG_PASSPHRASE"
+```
 

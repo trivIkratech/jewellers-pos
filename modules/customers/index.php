@@ -267,7 +267,7 @@ include __DIR__ . '/../../includes/header.php';
                                     <?php if (isAdmin()): ?>
                                     <li><hr class="dropdown-divider my-1"></li>
                                     <li>
-                                        <a class="dropdown-item text-danger" href="<?php echo url('modules/customers/delete.php?id=' . $c['id']); ?>" onclick="return confirm('Delete customer <?php echo addslashes($c['name']); ?>?');">
+                                        <a class="dropdown-item text-danger" href="#" onclick="return confirmDelete(<?php echo htmlspecialchars(json_encode('Delete customer ' . $c['name'] . '?'), ENT_QUOTES, 'UTF-8'); ?>, <?php echo htmlspecialchars(json_encode(url('modules/customers/delete.php?id=' . (int)$c['id'])), ENT_QUOTES, 'UTF-8'); ?>);">
                                             <i class="bi bi-trash me-2"></i> Delete Customer
                                         </a>
                                     </li>
@@ -411,7 +411,7 @@ include __DIR__ . '/../../includes/header.php';
                                         <?php if (isAdmin()): ?>
                                         <li><hr class="dropdown-divider my-1"></li>
                                         <li>
-                                            <a class="dropdown-item text-danger" href="<?php echo url('modules/customers/delete.php?id=' . $c['id']); ?>" onclick="return confirm('Delete customer <?php echo addslashes($c['name']); ?>?');">
+                                            <a class="dropdown-item text-danger" href="#" onclick="return confirmDelete(<?php echo htmlspecialchars(json_encode('Delete customer ' . $c['name'] . '?'), ENT_QUOTES, 'UTF-8'); ?>, <?php echo htmlspecialchars(json_encode(url('modules/customers/delete.php?id=' . (int)$c['id'])), ENT_QUOTES, 'UTF-8'); ?>);">
                                                 <i class="bi bi-trash me-2"></i> Delete Customer
                                             </a>
                                         </li>

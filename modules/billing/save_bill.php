@@ -27,7 +27,7 @@ $customerName = trim($_POST['customer_name'] ?? '');
 $customerPhone = trim($_POST['customer_phone'] ?? '');
 $customerAddress = trim($_POST['customer_address'] ?? '');
 $customerGstin = trim($_POST['customer_gstin'] ?? '');
-$invoiceDate = !empty($_POST['invoice_date']) ? $_POST['invoice_date'] : date('Y-m-d');
+$invoiceDate = isValidDate($_POST['invoice_date'] ?? '') ? $_POST['invoice_date'] : date('Y-m-d');
 $notes = trim($_POST['notes'] ?? '');
 
 // Metal rates recorded at time of bill
@@ -55,7 +55,8 @@ foreach ($items as $item) {
     $productCode = trim($item['product_code'] ?? '');
     $productName = trim($item['product_name'] ?? '');
     $category = trim($item['category'] ?? '');
-    $metalType = trim($item['metal_type'] ?? 'gold');
+    $rawMetal = strtolower(trim($item['metal_type'] ?? 'gold'));
+    $metalType = in_array($rawMetal, ['gold', 'silver', 'diamond', 'platinum', 'other'], true) ? $rawMetal : 'gold';
     $purity = trim($item['purity'] ?? '22K');
     $hsnCode = trim($item['hsn_code'] ?? '7113');
     $qty = max(1, (int) ($item['quantity'] ?? 1));
@@ -173,7 +174,8 @@ $amountInWords = numberToWords($finalAmount);
 // Payment details
 $paidAmount = min($finalAmount, max(0, (float) ($_POST['paid_amount'] ?? 0)));
 $dueAmount = max(0, round($finalAmount - $paidAmount, 2));
-$paymentMethod = $_POST['payment_method'] ?? 'cash';
+$allowedPayMethods = ['cash', 'upi', 'card', 'bank_transfer', 'cheque'];
+$paymentMethod = in_array($_POST['payment_method'] ?? '', $allowedPayMethods, true) ? $_POST['payment_method'] : 'cash';
 $paymentRef = trim($_POST['payment_reference'] ?? '');
 
 $paymentStatus = 'unpaid';

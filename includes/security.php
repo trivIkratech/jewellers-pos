@@ -40,11 +40,12 @@ function sendSecurityHeaders(): void {
 
     $csp = implode('; ', [
         "default-src 'self'",
-        "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net",
+        "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com",
         "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com",
         "font-src 'self' https://cdn.jsdelivr.net https://fonts.gstatic.com data:",
         "img-src 'self' data: blob:",
         "connect-src 'self'",
+        "worker-src 'self' blob:",
         "frame-ancestors 'self'",
         "base-uri 'self'",
         "form-action 'self'"
@@ -119,6 +120,20 @@ function validateSafeRedirect(string $target, string $default): string {
         return $default;
     }
     return $target;
+}
+
+/**
+ * Neutralize spreadsheet formula injection in CSV exports
+ */
+function sanitizeCsvCell($value): string {
+    $str = (string)$value;
+    if ($str !== '' && preg_match('/^[=+\-@\t\r]/', $str)) {
+        // Keep genuine negative numbers (e.g. -150.00) intact, escape formulas/commands
+        if (!preg_match('/^-[0-9]+(\.[0-9]+)?$/', $str)) {
+            return "'" . $str;
+        }
+    }
+    return $str;
 }
 
 /**
@@ -253,7 +268,9 @@ function detectFileMimeType(string $tmpPath): string {
         $finfo = finfo_open(FILEINFO_MIME_TYPE);
         if ($finfo) {
             $mime = finfo_file($finfo, $tmpPath);
-            finfo_close($finfo);
+            if (PHP_VERSION_ID < 80100 && function_exists('finfo_close')) {
+                @finfo_close($finfo);
+            }
             if ($mime) {
                 return $mime;
             }

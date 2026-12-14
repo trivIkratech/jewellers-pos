@@ -37,17 +37,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $barcode = trim($_POST['barcode'] ?? '');
         $name = trim($_POST['name'] ?? '');
         $categoryId = (int)($_POST['category_id'] ?? 0);
-        $metalType = trim($_POST['metal_type'] ?? 'gold');
+        $rawMetal = strtolower(trim($_POST['metal_type'] ?? 'gold'));
+        $metalType = in_array($rawMetal, ['gold', 'silver', 'diamond', 'platinum', 'other'], true) ? $rawMetal : 'gold';
         $purity = trim($_POST['purity'] ?? '22K');
-        $grossWeight = (float)($_POST['gross_weight'] ?? 0);
-        $stoneWeight = (float)($_POST['stone_weight'] ?? 0);
+        $grossWeight = max(0, (float)($_POST['gross_weight'] ?? 0));
+        $stoneWeight = max(0, (float)($_POST['stone_weight'] ?? 0));
         $netWeight = max(0, $grossWeight - $stoneWeight);
-        $stoneCharges = (float)($_POST['stone_charges'] ?? 0);
-        $makingType = in_array($_POST['making_charges_type'] ?? '', ['per_gram', 'percentage', 'fixed']) ? $_POST['making_charges_type'] : 'per_gram';
-        $makingCharges = (float)($_POST['making_charges'] ?? 0);
-        $wastagePct = (float)($_POST['wastage_percentage'] ?? 0);
-        $purchasePrice = (float)($_POST['purchase_price'] ?? 0);
-        $sellingPrice = (float)($_POST['selling_price'] ?? 0);
+        $stoneCharges = max(0, (float)($_POST['stone_charges'] ?? 0));
+        $makingType = in_array($_POST['making_charges_type'] ?? '', ['per_gram', 'percentage', 'fixed'], true) ? $_POST['making_charges_type'] : 'per_gram';
+        $makingCharges = max(0, (float)($_POST['making_charges'] ?? 0));
+        $wastagePct = max(0, (float)($_POST['wastage_percentage'] ?? 0));
+        $purchasePrice = max(0, (float)($_POST['purchase_price'] ?? 0));
+        $sellingPrice = max(0, (float)($_POST['selling_price'] ?? 0));
         $stockQuantity = max(0, (int)($_POST['stock_quantity'] ?? 0));
         $minStockLevel = max(1, (int)($_POST['min_stock_level'] ?? 1));
         $supplierId = !empty($_POST['supplier_id']) ? (int)$_POST['supplier_id'] : null;
@@ -78,6 +79,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
                 }
 
+                if ($error === '') {
                 // If stock was directly changed in edit, record transaction
                 $oldStock = (int)$product['stock_quantity'];
                 if ($oldStock !== $stockQuantity) {
@@ -108,6 +110,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 logAudit(getCurrentUserId(), 'update', 'products', $productId, ['name' => $product['name']], ['name' => $name]);
 
                 redirect(url('modules/inventory/index.php'), "Product {$name} updated successfully!");
+                }
             }
         }
     }

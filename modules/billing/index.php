@@ -931,7 +931,17 @@ const INVENTORY_PRODUCTS = ' . json_encode(array_map(function ($p) {
         'selling_price' => (float) $p['selling_price'],
         'stock_quantity' => (int) $p['stock_quantity']
     ];
-}, $inventoryProducts)) . ';
+}, $inventoryProducts), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ';
+
+function escBillingHtml(str) {
+    if (str === null || str === undefined) return "";
+    return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/\'/g, "&#039;");
+}
 
 // Metal rates data object
 const METAL_RATES = {
@@ -1194,11 +1204,11 @@ function updateMobileScannedList() {
             <div class="mobile-scanned-item-card">
                 <div class="item-info">
                     <div class="d-flex align-items-center gap-1 mb-1">
-                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle fs-xs">${code || "ITEM"}</span>
-                        <strong class="text-dark fs-sm text-truncate d-inline-block" style="max-width: 180px;">${name}</strong>
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle fs-xs">${escBillingHtml(code || "ITEM")}</span>
+                        <strong class="text-dark fs-sm text-truncate d-inline-block" style="max-width: 180px;">${escBillingHtml(name)}</strong>
                     </div>
                     <div class="text-muted fs-xs">
-                        <span>${purity || metal}</span> • <span>${netWt}g</span> • <strong class="text-success">₹${itemTotal}</strong>
+                        <span>${escBillingHtml(purity || metal)}</span> • <span>${escBillingHtml(netWt)}g</span> • <strong class="text-success">₹${escBillingHtml(itemTotal)}</strong>
                     </div>
                 </div>
                 <button type="button" class="btn btn-sm btn-outline-danger p-1 px-2" onclick="removeItemRow(${idx})" title="Remove item">
@@ -1442,14 +1452,14 @@ function handleScannedQR(rawText) {
         
         if (feedback) {
             feedback.className = "alert alert-success py-2 px-3 fs-xs mb-3 text-center fw-bold";
-            feedback.innerHTML = `<i class="bi bi-check-circle-fill text-success me-1"></i> ADDED: ${product.name} (${product.product_code}) - ${product.purity} | ${product.net_weight}g`;
+            feedback.innerHTML = `<i class="bi bi-check-circle-fill text-success me-1"></i> ADDED: ${escBillingHtml(product.name)} (${escBillingHtml(product.product_code)}) - ${escBillingHtml(product.purity)} | ${escBillingHtml(product.net_weight)}g`;
         }
 
         const mobFeedback = document.getElementById("mobileDirectScanFeedback");
         if (mobFeedback) {
             mobFeedback.style.display = "block";
             mobFeedback.className = "alert alert-success py-1 px-2 fs-xs mt-2 mb-0 text-center fw-bold";
-            mobFeedback.innerHTML = `<i class="bi bi-check-circle-fill text-success me-1"></i> ADDED: ${product.name} (${product.product_code || ""})`;
+            mobFeedback.innerHTML = `<i class="bi bi-check-circle-fill text-success me-1"></i> ADDED: ${escBillingHtml(product.name)} (${escBillingHtml(product.product_code || "")})`;
             setTimeout(() => { if (mobFeedback) mobFeedback.style.display = "none"; }, 3500);
         }
         
@@ -1491,39 +1501,39 @@ function handleScannedQR(rawText) {
                     });
                     if (feedback) {
                         feedback.className = "alert alert-success py-2 px-3 fs-xs mb-3 text-center fw-bold";
-                        feedback.innerHTML = `<i class="bi bi-check-circle-fill text-success me-1"></i> ADDED: ${p.name} (${p.product_code})`;
+                        feedback.innerHTML = `<i class="bi bi-check-circle-fill text-success me-1"></i> ADDED: ${escBillingHtml(p.name)} (${escBillingHtml(p.product_code)})`;
                     }
                     const mobFeedback = document.getElementById("mobileDirectScanFeedback");
                     if (mobFeedback) {
                         mobFeedback.style.display = "block";
                         mobFeedback.className = "alert alert-success py-1 px-2 fs-xs mt-2 mb-0 text-center fw-bold";
-                        mobFeedback.innerHTML = `<i class="bi bi-check-circle-fill text-success me-1"></i> ADDED: ${p.name} (${p.product_code || ""})`;
+                        mobFeedback.innerHTML = `<i class="bi bi-check-circle-fill text-success me-1"></i> ADDED: ${escBillingHtml(p.name)} (${escBillingHtml(p.product_code || "")})`;
                         setTimeout(() => { if (mobFeedback) mobFeedback.style.display = "none"; }, 3500);
                     }
                     showToast(`Scanned: Added ${p.name} to bill!`, "success");
                 } else {
                     if (feedback) {
                         feedback.className = "alert alert-danger py-2 px-3 fs-xs mb-3 text-center fw-bold";
-                        feedback.innerHTML = `<i class="bi bi-x-circle-fill text-danger me-1"></i> No jewellery product found for: "${rawText}"`;
+                        feedback.innerHTML = `<i class="bi bi-x-circle-fill text-danger me-1"></i> No jewellery product found for: "${escBillingHtml(rawText)}"`;
                     }
                     const mobFeedback = document.getElementById("mobileDirectScanFeedback");
                     if (mobFeedback) {
                         mobFeedback.style.display = "block";
                         mobFeedback.className = "alert alert-danger py-1 px-2 fs-xs mt-2 mb-0 text-center fw-bold";
-                        mobFeedback.innerHTML = `<i class="bi bi-x-circle-fill text-danger me-1"></i> No jewellery product found for: "${rawText}"`;
+                        mobFeedback.innerHTML = `<i class="bi bi-x-circle-fill text-danger me-1"></i> No jewellery product found for: "${escBillingHtml(rawText)}"`;
                     }
                 }
             })
             .catch(() => {
                 if (feedback) {
                     feedback.className = "alert alert-danger py-2 px-3 fs-xs mb-3 text-center fw-bold";
-                    feedback.innerHTML = `<i class="bi bi-x-circle-fill text-danger me-1"></i> Product code not found: "${rawText}"`;
+                    feedback.innerHTML = `<i class="bi bi-x-circle-fill text-danger me-1"></i> Product code not found: "${escBillingHtml(rawText)}"`;
                 }
                 const mobFeedback = document.getElementById("mobileDirectScanFeedback");
                 if (mobFeedback) {
                     mobFeedback.style.display = "block";
                     mobFeedback.className = "alert alert-danger py-1 px-2 fs-xs mt-2 mb-0 text-center fw-bold";
-                    mobFeedback.innerHTML = `<i class="bi bi-x-circle-fill text-danger me-1"></i> Product code not found: "${rawText}"`;
+                    mobFeedback.innerHTML = `<i class="bi bi-x-circle-fill text-danger me-1"></i> Product code not found: "${escBillingHtml(rawText)}"`;
                 }
             });
     }
@@ -1710,17 +1720,17 @@ function addProductRow(p) {
         <div class="d-flex justify-content-between align-items-center pb-2 mb-3 border-bottom">
             <div class="d-flex align-items-center gap-2">
                 <span class="badge bg-primary">Item #${idx + 1}</span>
-                <strong class="text-dark fs-6">${p.name}</strong>
-                <span class="badge bg-light text-dark border">${p.product_code || "CUSTOM"}</span>
+                <strong class="text-dark fs-6">${escBillingHtml(p.name)}</strong>
+                <span class="badge bg-light text-dark border">${escBillingHtml(p.product_code || "CUSTOM")}</span>
             </div>
             <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeItemRow(${idx})">
                 <i class="bi bi-trash me-1"></i> Remove
             </button>
         </div>
         
-        <input type="hidden" name="items[${idx}][product_id]" value="${p.id || ""}">
-        <input type="hidden" name="items[${idx}][product_code]" value="${p.product_code || ""}">
-        <input type="hidden" name="items[${idx}][product_name]" value="${p.name || ""}">
+        <input type="hidden" name="items[${idx}][product_id]" value="${escBillingHtml(p.id || "")}">
+        <input type="hidden" name="items[${idx}][product_code]" value="${escBillingHtml(p.product_code || "")}">
+        <input type="hidden" name="items[${idx}][product_name]" value="${escBillingHtml(p.name || "")}">
         <input type="hidden" name="items[${idx}][hsn_code]" value="7113">
 
         <div class="row g-2">
@@ -2040,8 +2050,8 @@ customerSearchInput.addEventListener("input", debounce(function() {
                 a.innerHTML = `
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
-                            <strong>${c.name}</strong> <span class="text-muted">(${c.phone})</span>
-                            <div class="fs-xs text-muted">${c.address || "No address"}</div>
+                            <strong>${escBillingHtml(c.name)}</strong> <span class="text-muted">(${escBillingHtml(c.phone)})</span>
+                            <div class="fs-xs text-muted">${escBillingHtml(c.address || "No address")}</div>
                         </div>
                         <div class="text-end">
                             <span class="fs-xs ${parseFloat(c.outstanding_balance) > 0 ? "text-danger fw-bold" : "text-muted"}">
@@ -2119,7 +2129,7 @@ function selectCustomer(c) {
     
     const statusEl = document.getElementById("cust_lookup_status");
     if (statusEl) {
-        statusEl.innerHTML = `<span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-check-circle-fill me-1"></i>Linked: ${c.name}</span>`;
+        statusEl.innerHTML = `<span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-check-circle-fill me-1"></i>Linked: ${escBillingHtml(c.name)}</span>`;
         statusEl.style.display = "block";
     }
 }
@@ -2322,7 +2332,7 @@ function pollDiscountStatus() {
 
                 const approvedLabel = res.approved_type === "percentage" ? res.approved_value + "%" : "₹" + res.approved_value.toLocaleString("en-IN");
                 alertBox.className = "alert alert-success py-1 px-2 fs-xs mb-1";
-                alertBox.innerHTML = \'<i class="bi bi-check-circle-fill me-1 text-success"></i><strong>Discount Approved by Admin:</strong> \' + approvedLabel + \' (Applied to Bill)\';
+                alertBox.innerHTML = \'<i class="bi bi-check-circle-fill me-1 text-success"></i><strong>Discount Approved by Admin:</strong> \' + escBillingHtml(approvedLabel) + \' (Applied to Bill)\';
                 alertBox.style.display = "block";
                 if (btn) btn.style.display = "none";
             } else if (res.status === "rejected") {
@@ -2331,7 +2341,7 @@ function pollDiscountStatus() {
                 calculateBillTotals();
 
                 alertBox.className = "alert alert-danger py-1 px-2 fs-xs mb-1";
-                alertBox.innerHTML = \'<i class="bi bi-x-circle-fill me-1 text-danger"></i><strong>Discount Request Rejected by Admin.</strong>\' + (res.admin_notes ? " Reason: " + res.admin_notes : "");
+                alertBox.innerHTML = \'<i class="bi bi-x-circle-fill me-1 text-danger"></i><strong>Discount Request Rejected by Admin.</strong>\' + (res.admin_notes ? " Reason: " + escBillingHtml(res.admin_notes) : "");
                 alertBox.style.display = "block";
                 if (btn) {
                     btn.disabled = false;

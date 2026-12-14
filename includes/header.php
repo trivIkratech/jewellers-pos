@@ -111,7 +111,9 @@ try {
                     </div>
                     <ul class="dropdown-menu dropdown-menu-end">
                         <li><a class="dropdown-item" href="<?php echo url('modules/settings/profile.php'); ?>"><i class="bi bi-person me-2"></i>My Profile</a></li>
+                        <?php if (isAdmin()): ?>
                         <li><a class="dropdown-item" href="<?php echo url('modules/settings/index.php'); ?>"><i class="bi bi-gear me-2"></i>Settings</a></li>
+                        <?php endif; ?>
                         <li><hr class="dropdown-divider"></li>
                         <li>
                             <form method="POST" action="<?php echo url('logout.php'); ?>" class="m-0">
@@ -125,9 +127,12 @@ try {
         </nav>
 
         <!-- Flash Messages -->
-        <?php if (!empty($flash['message'])): ?>
-        <div class="alert alert-<?php echo $flash['type']; ?> alert-dismissible fade show mx-4 mt-3" role="alert">
-            <i class="bi bi-<?php echo $flash['type'] === 'success' ? 'check-circle' : ($flash['type'] === 'danger' ? 'exclamation-circle' : 'info-circle'); ?>"></i>
+        <?php if (!empty($flash['message'])):
+            $allowedFlashTypes = ['success', 'danger', 'warning', 'info', 'primary', 'secondary'];
+            $flashType = in_array($flash['type'] ?? '', $allowedFlashTypes, true) ? $flash['type'] : 'info';
+        ?>
+        <div class="alert alert-<?php echo $flashType; ?> alert-dismissible fade show mx-4 mt-3" role="alert">
+            <i class="bi bi-<?php echo $flashType === 'success' ? 'check-circle' : ($flashType === 'danger' ? 'exclamation-circle' : 'info-circle'); ?>"></i>
             <?php echo sanitize($flash['message']); ?>
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>

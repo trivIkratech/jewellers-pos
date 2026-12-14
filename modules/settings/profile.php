@@ -38,6 +38,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $error = 'Please enter your current password to set a new password.';
             } elseif (!password_verify($currentPassword, $user['password'])) {
                 $error = 'Current password is incorrect.';
+            } elseif ($newPassword === $currentPassword) {
+                $error = 'New password must be different from your current password.';
             } elseif (!empty($pwErrors)) {
                 $error = implode(' ', $pwErrors);
             } elseif ($newPassword !== $confirmPassword) {

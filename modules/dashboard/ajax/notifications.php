@@ -29,12 +29,20 @@ if ($action === 'mark_read') {
     exit;
 }
 
-// Fetch notifications
-$stmt = $pdo->prepare("SELECT id, title, message, type, is_read, link, created_at 
-                       FROM notifications 
-                       WHERE user_id = ? OR user_id IS NULL 
-                       ORDER BY created_at DESC LIMIT 10");
-$stmt->execute([$currentUser['id']]);
+// Fetch notifications (Admins see broadcast + own; Staff see own + low stock alerts)
+if (isAdmin()) {
+    $stmt = $pdo->prepare("SELECT id, title, message, type, is_read, link, created_at 
+                           FROM notifications 
+                           WHERE user_id = ? OR user_id IS NULL 
+                           ORDER BY created_at DESC LIMIT 10");
+    $stmt->execute([$currentUser['id']]);
+} else {
+    $stmt = $pdo->prepare("SELECT id, title, message, type, is_read, link, created_at 
+                           FROM notifications 
+                           WHERE user_id = ? OR (user_id IS NULL AND title LIKE 'Low Stock%') 
+                           ORDER BY created_at DESC LIMIT 10");
+    $stmt->execute([$currentUser['id']]);
+}
 $notifications = $stmt->fetchAll();
 
 foreach ($notifications as &$notif) {

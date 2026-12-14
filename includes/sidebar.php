@@ -14,7 +14,7 @@ $currentScript = basename($_SERVER['SCRIPT_NAME']);
             <i class="bi bi-gem" style="font-size:20px;color:#F4B740;"></i>
         </div>
         <div>
-            <h4><?php echo getSetting('shop_name', 'Jewellery ERP'); ?></h4>
+            <h4><?php echo sanitize(getSetting('shop_name', 'Jewellery ERP')); ?></h4>
             <span>Management System</span>
         </div>
     </div>

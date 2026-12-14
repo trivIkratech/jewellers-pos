@@ -46,8 +46,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
 
-        $grossWeight = (float)($_POST['gross_weight'] ?? 0);
-        $stoneWeight = (float)($_POST['stone_weight'] ?? 0);
+        $grossWeight = max(0, (float)($_POST['gross_weight'] ?? 0));
+        $stoneWeight = max(0, (float)($_POST['stone_weight'] ?? 0));
         $netWeight = max(0, $grossWeight - $stoneWeight);
 
         $productCode = trim($_POST['product_code'] ?? '');

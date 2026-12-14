@@ -78,18 +78,18 @@ function validateSessionSecurity(): ?string {
 
     // 1. User-Agent binding check (mitigates session hijacking)
     $currentUaHash = hash('sha256', $_SERVER['HTTP_USER_AGENT'] ?? '');
-    if (isset($_SESSION['user_agent_hash']) && !hash_equals($_SESSION['user_agent_hash'], $currentUaHash)) {
+    if (empty($_SESSION['user_agent_hash']) || !hash_equals($_SESSION['user_agent_hash'], $currentUaHash)) {
         logAudit($_SESSION['user_id'] ?? null, 'session_hijack_suspected', 'auth');
         return 'Your session was terminated for security reasons. Please login again.';
     }
 
-    // 2. Idle timeout
-    if (isset($_SESSION['last_activity']) && (time() - $_SESSION['last_activity']) >= SESSION_TIMEOUT) {
+    // 2. Idle timeout (fail closed if missing)
+    if (empty($_SESSION['last_activity']) || (time() - $_SESSION['last_activity']) >= SESSION_TIMEOUT) {
         return 'Your session has expired due to inactivity. Please login again.';
     }
 
-    // 3. Absolute session lifetime
-    if (isset($_SESSION['session_created_at']) && (time() - $_SESSION['session_created_at']) >= SESSION_ABSOLUTE_TIMEOUT) {
+    // 3. Absolute session lifetime (fail closed if missing)
+    if (empty($_SESSION['session_created_at']) || (time() - $_SESSION['session_created_at']) >= SESSION_ABSOLUTE_TIMEOUT) {
         return 'Your session has reached its maximum lifetime. Please login again.';
     }
 
@@ -146,6 +146,11 @@ function requireLogin(): void {
     if (!isLoggedIn()) {
         header('Location: ' . url('login.php'));
         exit;
+    }
+
+    if (PHP_SAPI !== 'cli' && !headers_sent()) {
+        header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+        header('Pragma: no-cache');
     }
 
     // Enforce forced password change for default/demo accounts
@@ -268,6 +273,10 @@ function requireApiAuth(?string $module = null, bool $requirePost = false, bool 
             destroySessionCompletely();
         }
         jsonResponse(['success' => false, 'error' => 'Unauthorized', 'message' => 'Authentication required.'], 401);
+    }
+
+    if (!empty($_SESSION['force_password_change'])) {
+        jsonResponse(['success' => false, 'error' => 'Password change required', 'message' => 'Please change your default password first.'], 403);
     }
 
     if ($module !== null && !hasModuleAccess($module)) {

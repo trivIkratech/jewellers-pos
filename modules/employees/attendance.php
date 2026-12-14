@@ -12,18 +12,24 @@ $pageTitle = 'Attendance Tracker';
 $pdo = getDBConnection();
 $msg = '';
 
-$selectedDate = !empty($_GET['date']) ? $_GET['date'] : date('Y-m-d');
+$selectedDate = isValidDate($_GET['date'] ?? '') ? $_GET['date'] : date('Y-m-d');
 
 // Handle attendance save
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (verifyCSRFToken($_POST['csrf_token'] ?? '')) {
-        $attendanceData = $_POST['attendance'] ?? [];
-        $attDate = $_POST['attendance_date'] ?? $selectedDate;
+        $attendanceData = is_array($_POST['attendance'] ?? null) ? $_POST['attendance'] : [];
+        $attDate = isValidDate($_POST['attendance_date'] ?? '') ? $_POST['attendance_date'] : $selectedDate;
 
         foreach ($attendanceData as $empId => $att) {
-            $status = in_array($att['status'] ?? '', ['present', 'absent', 'half_day', 'leave']) ? $att['status'] : 'present';
-            $checkIn = !empty($att['check_in']) ? $att['check_in'] : null;
-            $checkOut = !empty($att['check_out']) ? $att['check_out'] : null;
+            $empId = (int)$empId;
+            if ($empId <= 0 || !is_array($att)) {
+                continue;
+            }
+            $status = in_array($att['status'] ?? '', ['present', 'absent', 'half_day', 'leave'], true) ? $att['status'] : 'present';
+            $rawIn = trim($att['check_in'] ?? '');
+            $rawOut = trim($att['check_out'] ?? '');
+            $checkIn = preg_match('/^\d{2}:\d{2}(:\d{2})?$/', $rawIn) ? $rawIn : null;
+            $checkOut = preg_match('/^\d{2}:\d{2}(:\d{2})?$/', $rawOut) ? $rawOut : null;
             $notes = trim($att['notes'] ?? '');
 
             $stmt = $pdo->prepare("INSERT INTO attendance (employee_id, attendance_date, status, check_in, check_out, notes) 
@@ -33,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         logAudit(getCurrentUserId(), 'save_attendance', 'employees', null, null, ['date' => $attDate]);
-        redirect(url('modules/employees/attendance.php?date=' . $attDate), 'Attendance records updated successfully!');
+        redirect(url('modules/employees/attendance.php?date=' . urlencode($attDate)), 'Attendance records updated successfully!');
     }
 }
 
@@ -82,7 +88,7 @@ include __DIR__ . '/../../includes/header.php';
             <div class="col-md-4">
                 <form method="GET" action="" class="d-flex align-items-center gap-2">
                     <label class="form-label mb-0 fw-semibold text-nowrap">Select Date:</label>
-                    <input type="date" class="form-control" name="date" value="<?php echo $selectedDate; ?>" onchange="this.form.submit()">
+                    <input type="date" class="form-control" name="date" value="<?php echo sanitize($selectedDate); ?>" onchange="this.form.submit()">
                 </form>
             </div>
             <div class="col-md-8">
@@ -108,7 +114,7 @@ include __DIR__ . '/../../includes/header.php';
 <!-- Attendance Form -->
 <form method="POST" action="">
     <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
-    <input type="hidden" name="attendance_date" value="<?php echo $selectedDate; ?>">
+    <input type="hidden" name="attendance_date" value="<?php echo sanitize($selectedDate); ?>">
 
     <div class="card mb-4">
         <div class="card-body p-0">

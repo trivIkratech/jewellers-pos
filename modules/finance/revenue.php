@@ -17,9 +17,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         $error = 'Invalid token.';
     } else {
         $source = trim($_POST['source'] ?? '');
-        $amount = (float)($_POST['amount'] ?? 0);
-        $revDate = !empty($_POST['revenue_date']) ? $_POST['revenue_date'] : date('Y-m-d');
-        $paymentMethod = $_POST['payment_method'] ?? 'cash';
+        $amount = max(0, (float)($_POST['amount'] ?? 0));
+        $revDate = isValidDate($_POST['revenue_date'] ?? '') ? $_POST['revenue_date'] : date('Y-m-d');
+        $allowedMethods = ['cash', 'upi', 'card', 'bank_transfer', 'cheque'];
+        $paymentMethod = in_array($_POST['payment_method'] ?? '', $allowedMethods, true) ? $_POST['payment_method'] : 'cash';
         $refNumber = trim($_POST['reference_number'] ?? '');
         $description = trim($_POST['description'] ?? '');
         $isAdvance = !empty($_POST['is_advance']) ? 1 : 0;
@@ -130,7 +131,7 @@ include __DIR__ . '/../../includes/header.php';
                             <?php endif; ?>
                         </td>
                         <td>
-                            <span class="badge bg-light text-dark border"><?php echo strtoupper($r['payment_method']); ?></span>
+                            <span class="badge bg-light text-dark border"><?php echo sanitize(strtoupper($r['payment_method'])); ?></span>
                         </td>
                         <td class="text-muted fs-sm">
                             <?php echo sanitize($r['reference_number'] ?: '-'); ?>

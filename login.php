@@ -171,8 +171,11 @@ $csrfToken = generateCSRFToken();
                 <p>Sign in to your account</p>
             </div>
 
-            <?php if (!empty($flash['message'])): ?>
-            <div class="alert alert-<?php echo $flash['type']; ?> mb-3">
+            <?php if (!empty($flash['message'])):
+                $allowedFlashTypes = ['success', 'danger', 'warning', 'info', 'primary', 'secondary'];
+                $flashType = in_array($flash['type'] ?? '', $allowedFlashTypes, true) ? $flash['type'] : 'info';
+            ?>
+            <div class="alert alert-<?php echo $flashType; ?> mb-3">
                 <?php echo sanitize($flash['message']); ?>
             </div>
             <?php endif; ?>

@@ -27,7 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'platinum' => (float)($_POST['platinum'] ?? 0)
         ];
 
-        $effectiveDate = !empty($_POST['effective_date']) ? $_POST['effective_date'] : date('Y-m-d');
+        $effectiveDate = isValidDate($_POST['effective_date'] ?? '') ? $_POST['effective_date'] : date('Y-m-d');
 
         $stmt = $pdo->prepare("INSERT INTO metal_rates (metal_type, rate_per_gram, effective_date, created_by) VALUES (?, ?, ?, ?)");
         $rateUpdated = false;
@@ -40,17 +40,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         // Working charges settings (Amount / Percentage)
         $workingChargesSettings = [
-            'default_making_charges_type' => in_array($_POST['default_making_charges_type'] ?? '', ['per_gram', 'percentage', 'fixed']) ? $_POST['default_making_charges_type'] : 'per_gram',
-            'default_making_charges_rate' => (float)($_POST['default_making_charges_rate'] ?? 400.00),
+            'default_making_charges_type' => in_array($_POST['default_making_charges_type'] ?? '', ['per_gram', 'percentage', 'fixed'], true) ? $_POST['default_making_charges_type'] : 'per_gram',
+            'default_making_charges_rate' => max(0, (float)($_POST['default_making_charges_rate'] ?? 400.00)),
 
-            'gold_making_charges_type' => in_array($_POST['gold_making_charges_type'] ?? '', ['per_gram', 'percentage', 'fixed']) ? $_POST['gold_making_charges_type'] : 'per_gram',
-            'gold_making_charges_rate' => (float)($_POST['gold_making_charges_rate'] ?? 400.00),
+            'gold_making_charges_type' => in_array($_POST['gold_making_charges_type'] ?? '', ['per_gram', 'percentage', 'fixed'], true) ? $_POST['gold_making_charges_type'] : 'per_gram',
+            'gold_making_charges_rate' => max(0, (float)($_POST['gold_making_charges_rate'] ?? 400.00)),
 
-            'silver_making_charges_type' => in_array($_POST['silver_making_charges_type'] ?? '', ['per_gram', 'percentage', 'fixed']) ? $_POST['silver_making_charges_type'] : 'per_gram',
-            'silver_making_charges_rate' => (float)($_POST['silver_making_charges_rate'] ?? 25.00),
+            'silver_making_charges_type' => in_array($_POST['silver_making_charges_type'] ?? '', ['per_gram', 'percentage', 'fixed'], true) ? $_POST['silver_making_charges_type'] : 'per_gram',
+            'silver_making_charges_rate' => max(0, (float)($_POST['silver_making_charges_rate'] ?? 25.00)),
 
-            'platinum_making_charges_type' => in_array($_POST['platinum_making_charges_type'] ?? '', ['per_gram', 'percentage', 'fixed']) ? $_POST['platinum_making_charges_type'] : 'per_gram',
-            'platinum_making_charges_rate' => (float)($_POST['platinum_making_charges_rate'] ?? 750.00),
+            'platinum_making_charges_type' => in_array($_POST['platinum_making_charges_type'] ?? '', ['per_gram', 'percentage', 'fixed'], true) ? $_POST['platinum_making_charges_type'] : 'per_gram',
+            'platinum_making_charges_rate' => max(0, (float)($_POST['platinum_making_charges_rate'] ?? 750.00)),
         ];
 
         foreach ($workingChargesSettings as $key => $val) {

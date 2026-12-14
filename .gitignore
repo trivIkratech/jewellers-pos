@@ -1,0 +1,24 @@
+# Environment & secrets
+config/env.php
+*.env
+.env.*
+
+# Logs, private uploads, and backups
+storage/logs/*.log
+storage/uploads/*
+!storage/uploads/.gitkeep
+storage/backups/*
+uploads/products/*
+!uploads/.htaccess
+!storage/.htaccess
+
+# Backups & SQL dumps created operationally
+*.sql.enc
+*.bak
+*.backup
+*.tar.gz
+*.zip
+
+# OS files
+.DS_Store
+Thumbs.db

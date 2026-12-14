@@ -23,9 +23,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $address = trim($_POST['address'] ?? '');
         $designation = trim($_POST['designation'] ?? '');
         $department = trim($_POST['department'] ?? 'Sales');
-        $joiningDate = !empty($_POST['joining_date']) ? $_POST['joining_date'] : date('Y-m-d');
-        $salary = (float)($_POST['salary'] ?? 0);
-        $status = in_array($_POST['status'] ?? '', ['active', 'inactive', 'terminated']) ? $_POST['status'] : 'active';
+        $joiningDate = isValidDate($_POST['joining_date'] ?? '') ? $_POST['joining_date'] : date('Y-m-d');
+        $salary = max(0, (float)($_POST['salary'] ?? 0));
+        $status = in_array($_POST['status'] ?? '', ['active', 'inactive', 'terminated'], true) ? $_POST['status'] : 'active';
 
         $createLogin = !empty($_POST['create_login']);
         $username = trim($_POST['username'] ?? '');

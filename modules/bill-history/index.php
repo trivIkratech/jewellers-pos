@@ -11,13 +11,16 @@ requireModuleAccess('bill-history');
 $pageTitle = 'Bill History & Invoices';
 $pdo = getDBConnection();
 
-// Filters
-$billType = trim($_GET['type'] ?? $_GET['bill_type'] ?? ''); // 'all', 'gst', 'non_gst'
+// Filters (validated & allowlisted)
+$rawBillType = trim($_GET['type'] ?? $_GET['bill_type'] ?? '');
+$billType = in_array($rawBillType, ['gst', 'non_gst'], true) ? $rawBillType : '';
 $search = trim($_GET['search'] ?? '');
-$startDate = trim($_GET['start_date'] ?? '');
-$endDate = trim($_GET['end_date'] ?? '');
-$paymentStatus = trim($_GET['payment_status'] ?? '');
-$statusFilter = trim($_GET['status'] ?? '');
+$startDate = isValidDate($_GET['start_date'] ?? '') ? $_GET['start_date'] : '';
+$endDate = isValidDate($_GET['end_date'] ?? '') ? $_GET['end_date'] : '';
+$rawPayStatus = trim($_GET['payment_status'] ?? '');
+$paymentStatus = in_array($rawPayStatus, ['paid', 'partial', 'unpaid'], true) ? $rawPayStatus : '';
+$rawStatusFilter = trim($_GET['status'] ?? '');
+$statusFilter = in_array($rawStatusFilter, ['finalized', 'cancelled'], true) ? $rawStatusFilter : '';
 
 if ($billType === 'gst') {
     $pageTitle = 'GST Bills & Tax Invoices';
@@ -123,13 +126,13 @@ include __DIR__ . '/../../includes/header.php';
                     <h6 class="dropdown-header text-uppercase fs-xs">Export Current Selection (<?php echo $billType === 'gst' ? 'GST Bills' : ($billType === 'non_gst' ? 'Non-GST Bills' : 'All Bills'); ?>)</h6>
                 </li>
                 <li>
-                    <a class="dropdown-item d-flex align-items-center gap-2" href="<?php echo url('modules/bill-history/export.php?format=csv&type=' . ($billType ?: 'all') . ($search ? '&search=' . urlencode($search) : '') . ($startDate ? '&start_date=' . $startDate : '') . ($endDate ? '&end_date=' . $endDate : '')); ?>">
+                    <a class="dropdown-item d-flex align-items-center gap-2" href="<?php echo url('modules/bill-history/export.php?format=csv&type=' . urlencode($billType ?: 'all') . ($search ? '&search=' . urlencode($search) : '') . ($startDate ? '&start_date=' . urlencode($startDate) : '') . ($endDate ? '&end_date=' . urlencode($endDate) : '')); ?>">
                         <i class="bi bi-file-earmark-spreadsheet text-success"></i>
                         <span>Download Excel / CSV (.csv)</span>
                     </a>
                 </li>
                 <li>
-                    <a class="dropdown-item d-flex align-items-center gap-2" href="<?php echo url('modules/bill-history/export.php?format=pdf&type=' . ($billType ?: 'all') . ($search ? '&search=' . urlencode($search) : '') . ($startDate ? '&start_date=' . $startDate : '') . ($endDate ? '&end_date=' . $endDate : '')); ?>" target="_blank">
+                    <a class="dropdown-item d-flex align-items-center gap-2" href="<?php echo url('modules/bill-history/export.php?format=pdf&type=' . urlencode($billType ?: 'all') . ($search ? '&search=' . urlencode($search) : '') . ($startDate ? '&start_date=' . urlencode($startDate) : '') . ($endDate ? '&end_date=' . urlencode($endDate) : '')); ?>" target="_blank">
                         <i class="bi bi-file-earmark-pdf text-danger"></i>
                         <span>Download PDF / Print Report</span>
                     </a>
@@ -331,10 +334,10 @@ include __DIR__ . '/../../includes/header.php';
                 </select>
             </div>
             <div class="col-6 col-md-2">
-                <input type="date" class="form-control form-control-sm" name="start_date" title="From date" value="<?php echo $startDate; ?>">
+                <input type="date" class="form-control form-control-sm" name="start_date" title="From date" value="<?php echo sanitize($startDate); ?>">
             </div>
             <div class="col-6 col-md-2">
-                <input type="date" class="form-control form-control-sm" name="end_date" title="To date" value="<?php echo $endDate; ?>">
+                <input type="date" class="form-control form-control-sm" name="end_date" title="To date" value="<?php echo sanitize($endDate); ?>">
             </div>
             <div class="col-12 col-md-1 d-flex gap-1">
                 <button type="submit" class="btn btn-sm btn-primary w-100 py-2 py-md-1" title="Apply Filters">
@@ -455,7 +458,7 @@ include __DIR__ . '/../../includes/header.php';
                                 <?php if (!$isCancelled && isAdmin()): ?>
                                 <li><hr class="dropdown-divider"></li>
                                 <li>
-                                    <a class="dropdown-item text-danger" href="<?php echo url('modules/bill-history/cancel.php?id=' . $inv['id']); ?>" onclick="return confirm('Cancel invoice <?php echo $inv['invoice_number']; ?>? Stock will be automatically restored.');">
+                                    <a class="dropdown-item text-danger" href="<?php echo url('modules/bill-history/cancel.php?id=' . (int)$inv['id']); ?>" onclick="return confirm(<?php echo htmlspecialchars(json_encode('Cancel invoice ' . $inv['invoice_number'] . '? Stock will be automatically restored.'), ENT_QUOTES, 'UTF-8'); ?>);">
                                         <i class="bi bi-x-circle"></i> Cancel Invoice
                                     </a>
                                 </li>
@@ -595,7 +598,7 @@ include __DIR__ . '/../../includes/header.php';
                                     <?php if (!$isCancelled && isAdmin()): ?>
                                     <li><hr class="dropdown-divider"></li>
                                     <li>
-                                        <a class="dropdown-item text-danger" href="<?php echo url('modules/bill-history/cancel.php?id=' . $inv['id']); ?>" onclick="return confirm('Cancel invoice <?php echo $inv['invoice_number']; ?>? Stock will be automatically restored.');">
+                                        <a class="dropdown-item text-danger" href="<?php echo url('modules/bill-history/cancel.php?id=' . (int)$inv['id']); ?>" onclick="return confirm(<?php echo htmlspecialchars(json_encode('Cancel invoice ' . $inv['invoice_number'] . '? Stock will be automatically restored.'), ENT_QUOTES, 'UTF-8'); ?>);">
                                             <i class="bi bi-x-circle"></i> Cancel Invoice
                                         </a>
                                     </li>

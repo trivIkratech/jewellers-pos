@@ -499,15 +499,15 @@ include __DIR__ . '/../../includes/header.php';
 </div>
 
 <script>
-const SHOP_NAME = "<?php echo addslashes($shopName); ?>";
-const SHOP_PHONE = "<?php echo addslashes($shopPhone); ?>";
-const INVOICE_NO = "<?php echo addslashes($invoice['invoice_number']); ?>";
-const INVOICE_DATE = "<?php echo date('d M Y', strtotime($invoice['invoice_date'])); ?>";
-const CUST_NAME = "<?php echo addslashes($invoice['customer_name'] ?: 'Customer'); ?>";
+const SHOP_NAME = <?php echo json_encode($shopName, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
+const SHOP_PHONE = <?php echo json_encode($shopPhone, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
+const INVOICE_NO = <?php echo json_encode($invoice['invoice_number'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
+const INVOICE_DATE = <?php echo json_encode(date('d M Y', strtotime($invoice['invoice_date'])), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
+const CUST_NAME = <?php echo json_encode($invoice['customer_name'] ?: 'Customer', JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
 const FINAL_AMOUNT = "₹<?php echo number_format($invoice['final_amount'], 2); ?>";
 const PAID_AMOUNT = "₹<?php echo number_format($invoice['paid_amount'], 2); ?>";
 const DUE_AMOUNT = "₹<?php echo number_format($invoice['due_amount'], 2); ?>";
-const PDF_URL = "<?php echo url('modules/bill-history/print.php?id=' . $invoice['id'] . '&format=a4&download=pdf'); ?>";
+const PDF_URL = <?php echo json_encode(url('modules/bill-history/print.php?id=' . (int)$invoice['id'] . '&format=a4&download=pdf'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
 
 function getInvoiceWhatsAppText() {
     return `*${SHOP_NAME}*

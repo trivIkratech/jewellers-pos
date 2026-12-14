@@ -137,7 +137,9 @@ include __DIR__ . '/../../includes/header.php';
                         </div>
                     </div>
                     <div class="d-flex flex-column align-items-end gap-1 flex-shrink-0">
-                        <?php if ($e['user_role'] === 'admin'): ?>
+                        <?php if ($e['user_role'] === 'super_admin'): ?>
+                        <span class="badge bg-dark"><i class="bi bi-shield-fill-check me-1 text-warning"></i>Super Admin</span>
+                        <?php elseif ($e['user_role'] === 'admin'): ?>
                         <span class="badge bg-danger"><i class="bi bi-shield-lock-fill me-1"></i>Admin</span>
                         <?php elseif ($e['user_role'] === 'employee'): ?>
                         <span class="badge bg-primary"><i class="bi bi-person-fill me-1"></i>Employee</span>
@@ -183,10 +185,10 @@ include __DIR__ . '/../../includes/header.php';
                         <a href="<?php echo url('modules/employees/edit.php?id=' . $e['id']); ?>" class="btn btn-sm btn-outline-secondary" title="Edit Employee">
                             <i class="bi bi-pencil"></i> Edit
                         </a>
-                        <?php if ($e['id'] != 1): ?>
-                        <a href="<?php echo url('modules/employees/delete.php?id=' . $e['id']); ?>" class="btn btn-sm btn-outline-danger" title="Delete" onclick="return confirm('Remove employee <?php echo addslashes($e['first_name']); ?>?');">
+                        <?php if ($e['id'] != 1 && !($e['user_role'] === 'super_admin' && !isSuperAdmin())): ?>
+                        <button type="button" class="btn btn-sm btn-outline-danger" title="Delete" onclick="return confirmDelete(<?php echo htmlspecialchars(json_encode('Remove employee ' . $e['first_name'] . '?'), ENT_QUOTES, 'UTF-8'); ?>, <?php echo htmlspecialchars(json_encode(url('modules/employees/delete.php?id=' . (int)$e['id'])), ENT_QUOTES, 'UTF-8'); ?>);">
                             <i class="bi bi-trash"></i>
-                        </a>
+                        </button>
                         <?php endif; ?>
                     </div>
                 </div>
@@ -244,7 +246,9 @@ include __DIR__ . '/../../includes/header.php';
                             <?php endif; ?>
                         </td>
                         <td>
-                            <?php if ($e['user_role'] === 'admin'): ?>
+                            <?php if ($e['user_role'] === 'super_admin'): ?>
+                            <span class="badge bg-dark"><i class="bi bi-shield-fill-check me-1 text-warning"></i>Super Admin</span>
+                            <?php elseif ($e['user_role'] === 'admin'): ?>
                             <span class="badge bg-danger"><i class="bi bi-shield-lock-fill me-1"></i>Admin</span>
                             <?php elseif ($e['user_role'] === 'employee'): ?>
                             <span class="badge bg-primary"><i class="bi bi-person-fill me-1"></i>Employee</span>
@@ -278,10 +282,10 @@ include __DIR__ . '/../../includes/header.php';
                                 <a href="<?php echo url('modules/employees/edit.php?id=' . $e['id']); ?>" class="btn btn-sm btn-outline-secondary" title="Edit Employee">
                                     <i class="bi bi-pencil"></i>
                                 </a>
-                                <?php if ($e['id'] != 1): // Protect main admin ?>
-                                <a href="<?php echo url('modules/employees/delete.php?id=' . $e['id']); ?>" class="btn btn-sm btn-outline-danger" title="Delete" onclick="return confirm('Remove employee <?php echo addslashes($e['first_name']); ?>?');">
+                                <?php if ($e['id'] != 1 && !($e['user_role'] === 'super_admin' && !isSuperAdmin())): // Protect main admin ?>
+                                <button type="button" class="btn btn-sm btn-outline-danger" title="Delete" onclick="return confirmDelete(<?php echo htmlspecialchars(json_encode('Remove employee ' . $e['first_name'] . '?'), ENT_QUOTES, 'UTF-8'); ?>, <?php echo htmlspecialchars(json_encode(url('modules/employees/delete.php?id=' . (int)$e['id'])), ENT_QUOTES, 'UTF-8'); ?>);">
                                     <i class="bi bi-trash"></i>
-                                </a>
+                                </button>
                                 <?php endif; ?>
                             </div>
                         </td>

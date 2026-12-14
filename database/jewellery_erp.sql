@@ -502,9 +502,9 @@ INSERT INTO employees (id, first_name, last_name, email, phone, address, designa
 -- Link default admin user with employee #1
 UPDATE users SET employee_id = 1 WHERE id = 1;
 
--- Add employee user (username: employee, password: password123)
-INSERT INTO users (username, password, role, employee_id, is_active) VALUES
-('employee', '$2y$12$alo.3xJmnJJEeCF8iB9gGu8PTI1QhG6qXGoEely0zG2aosQxoF7Eu', 'employee', 2, 1);
+-- Add employee user (disabled by default; force password rotation when activated)
+INSERT INTO users (username, password, role, employee_id, is_active, force_password_change) VALUES
+('employee', '$2y$12$alo.3xJmnJJEeCF8iB9gGu8PTI1QhG6qXGoEely0zG2aosQxoF7Eu', 'employee', 2, 0, 1);
 
 -- Suppliers
 INSERT INTO suppliers (id, name, company, phone, email, address, gstin) VALUES

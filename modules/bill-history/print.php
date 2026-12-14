@@ -10,7 +10,8 @@ require_once __DIR__ . '/../../includes/auth.php';
 requireModuleAccess('bill-history');
 
 $invoiceId = (int) ($_GET['id'] ?? 0);
-$format = trim($_GET['format'] ?? 'a4'); // 'a4' or 'thermal'
+$rawFormat = strtolower(trim($_GET['format'] ?? 'a4'));
+$format = in_array($rawFormat, ['a4', 'thermal'], true) ? $rawFormat : 'a4';
 
 $pdo = getDBConnection();
 
@@ -307,7 +308,7 @@ $shopGstin = getSetting('shop_gstin', '27AABCR9912D1Z4');
                         <p>Place of Supply: <strong>Intra-State / State Code: 27</strong></p>
                         <?php endif; ?>
                         <p>Payment Mode:
-                            <strong><?php echo strtoupper($payments[0]['payment_method'] ?? 'CASH'); ?></strong>
+                            <strong><?php echo sanitize(strtoupper($payments[0]['payment_method'] ?? 'CASH')); ?></strong>
                         </p>
                         <p>Status: <span
                                 class="status-badge <?php echo $invoice['payment_status']; ?>"><?php echo ucfirst($invoice['payment_status']); ?></span>
@@ -452,7 +453,7 @@ $shopGstin = getSetting('shop_gstin', '27AABCR9912D1Z4');
                     <div>
                         <strong>Payment Received:</strong> ₹<?php echo number_format($invoice['paid_amount'], 2); ?>
                         <span
-                            class="badge bg-success ms-2"><?php echo strtoupper($payments[0]['payment_method'] ?? 'CASH'); ?></span>
+                            class="badge bg-success ms-2"><?php echo sanitize(strtoupper($payments[0]['payment_method'] ?? 'CASH')); ?></span>
                     </div>
                     <div>
                         <strong>Balance Due:</strong>
@@ -487,13 +488,13 @@ $shopGstin = getSetting('shop_gstin', '27AABCR9912D1Z4');
 
     <script>
     function downloadInvoicePdf() {
-        const isThermal = '<?php echo $format; ?>' === 'thermal';
+        const isThermal = <?php echo json_encode($format === 'thermal'); ?>;
         const element = document.querySelector('.invoice-container');
         if (!element) return;
         
         const opt = {
             margin:       isThermal ? [4, 4, 4, 4] : [6, 6, 6, 6],
-            filename:     '<?php echo sanitize($invoice['invoice_number']); ?>_' + (isThermal ? 'receipt' : 'bill') + '.pdf',
+            filename:     <?php echo json_encode($invoice['invoice_number'] . '_' . ($format === 'thermal' ? 'receipt' : 'bill') . '.pdf', JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>,
             image:        { type: 'jpeg', quality: 0.98 },
             html2canvas:  { scale: 2, useCORS: true },
             jsPDF:        { unit: 'mm', format: isThermal ? [80, 240] : 'a4', orientation: 'portrait' }
@@ -513,14 +514,14 @@ $shopGstin = getSetting('shop_gstin', '27AABCR9912D1Z4');
             targetPhone = '91' + targetPhone;
         }
 
-        const shopName = "<?php echo addslashes($shopName); ?>";
-        const invoiceNo = "<?php echo addslashes($invoice['invoice_number']); ?>";
-        const invoiceDate = "<?php echo date('d M Y', strtotime($invoice['invoice_date'])); ?>";
-        const custName = "<?php echo addslashes($invoice['customer_name'] ?: 'Customer'); ?>";
+        const shopName = <?php echo json_encode($shopName, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
+        const invoiceNo = <?php echo json_encode($invoice['invoice_number'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
+        const invoiceDate = <?php echo json_encode(date('d M Y', strtotime($invoice['invoice_date'])), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
+        const custName = <?php echo json_encode($invoice['customer_name'] ?: 'Customer', JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
         const total = "₹<?php echo number_format($invoice['final_amount'], 2); ?>";
         const paid = "₹<?php echo number_format($invoice['paid_amount'], 2); ?>";
         const due = "₹<?php echo number_format($invoice['due_amount'], 2); ?>";
-        const pdfLink = "<?php echo url('modules/bill-history/print.php?id=' . $invoice['id'] . '&format=a4&download=pdf'); ?>";
+        const pdfLink = <?php echo json_encode(url('modules/bill-history/print.php?id=' . (int)$invoice['id'] . '&format=a4&download=pdf'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
 
         const textMessage = `*${shopName}*
 🧾 *Invoice:* ${invoiceNo}

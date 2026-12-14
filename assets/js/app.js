@@ -206,11 +206,12 @@ function printSection(elementId) {
     const content = document.getElementById(elementId);
     if (!content) return;
     
-    const printWindow = window.open('', '_blank');
+    const printWindow = window.open('', '_blank', 'noopener,noreferrer');
+    if (!printWindow) return;
     printWindow.document.write('<html><head><title>Print</title>');
     printWindow.document.write('<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">');
-    printWindow.document.write('<link href="/POS-Jewellery/assets/css/style.css" rel="stylesheet">');
-    printWindow.document.write('<link href="/POS-Jewellery/assets/css/invoice.css" rel="stylesheet">');
+    printWindow.document.write('<link href="' + BASE_URL + '/assets/css/style.css" rel="stylesheet">');
+    printWindow.document.write('<link href="' + BASE_URL + '/assets/css/invoice.css" rel="stylesheet">');
     printWindow.document.write('</head><body>');
     printWindow.document.write(content.innerHTML);
     printWindow.document.write('</body></html>');

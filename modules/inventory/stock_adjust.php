@@ -26,7 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!verifyCSRFToken($_POST['csrf_token'] ?? '')) {
         $error = 'Invalid token.';
     } else {
-        $actionType = $_POST['action_type'] ?? 'stock_in'; // stock_in, stock_out, adjustment
+        $actionType = in_array($_POST['action_type'] ?? '', ['stock_in', 'stock_out', 'adjustment'], true) ? $_POST['action_type'] : 'stock_in';
         $quantity = max(1, (int)($_POST['quantity'] ?? 1));
         $notes = trim($_POST['notes'] ?? '');
         $prevStock = (int)$product['stock_quantity'];
@@ -41,9 +41,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $newStock = $prevStock - $quantity;
                 $txType = 'stock_out';
             }
-        } elseif ($actionType === 'adjustment') {
+        } else {
             // Direct set to entered quantity
-            $newStock = max(0, $quantity);
+            $newStock = max(0, (int)($_POST['quantity'] ?? 0));
             $txType = 'adjustment';
             $quantity = abs($newStock - $prevStock);
         }
@@ -67,7 +67,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 redirect(url('modules/inventory/index.php'), "Stock successfully updated for {$product['name']} (New stock: {$newStock})!");
             } catch (Exception $e) {
                 $pdo->rollBack();
-                $error = 'Failed to update stock: ' . $e->getMessage();
+                error_log("Stock adjustment error: " . $e->getMessage());
+                $error = 'Failed to update stock. Please try again.';
             }
         }
     }

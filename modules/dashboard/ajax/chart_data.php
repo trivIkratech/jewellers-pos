@@ -25,14 +25,16 @@ while ($row = $salesStmt->fetch()) {
     $monthlySales[(int)$row['m']] = (float)$row['total'];
 }
 
-// Expenses by month
-$expStmt = $pdo->prepare("SELECT MONTH(expense_date) as m, SUM(amount) as total 
-                          FROM expenses 
-                          WHERE YEAR(expense_date) = ? 
-                          GROUP BY MONTH(expense_date)");
-$expStmt->execute([$currentYear]);
-while ($row = $expStmt->fetch()) {
-    $monthlyExpenses[(int)$row['m']] = (float)$row['total'];
+// Expenses by month (Admin only; hidden from non-admin staff)
+if (isAdmin()) {
+    $expStmt = $pdo->prepare("SELECT MONTH(expense_date) as m, SUM(amount) as total 
+                              FROM expenses 
+                              WHERE YEAR(expense_date) = ? 
+                              GROUP BY MONTH(expense_date)");
+    $expStmt->execute([$currentYear]);
+    while ($row = $expStmt->fetch()) {
+        $monthlyExpenses[(int)$row['m']] = (float)$row['total'];
+    }
 }
 
 $months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

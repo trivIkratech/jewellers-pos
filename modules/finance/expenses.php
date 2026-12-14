@@ -18,9 +18,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         $error = 'Invalid token.';
     } else {
         $categoryId = (int)($_POST['category_id'] ?? 0);
-        $amount = (float)($_POST['amount'] ?? 0);
-        $expenseDate = !empty($_POST['expense_date']) ? $_POST['expense_date'] : date('Y-m-d');
-        $paymentMethod = $_POST['payment_method'] ?? 'cash';
+        $amount = max(0, (float)($_POST['amount'] ?? 0));
+        $expenseDate = isValidDate($_POST['expense_date'] ?? '') ? $_POST['expense_date'] : date('Y-m-d');
+        $allowedMethods = ['cash', 'upi', 'bank_transfer', 'card', 'cheque'];
+        $paymentMethod = in_array($_POST['payment_method'] ?? '', $allowedMethods, true) ? $_POST['payment_method'] : 'cash';
         $refNumber = trim($_POST['reference_number'] ?? '');
         $description = trim($_POST['description'] ?? '');
 
@@ -72,8 +73,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_GET['delete'])) {
 
 // Filters
 $catFilter = !empty($_GET['category']) ? (int)$_GET['category'] : '';
-$startDate = trim($_GET['start_date'] ?? date('Y-m-01'));
-$endDate = trim($_GET['end_date'] ?? date('Y-m-d'));
+$startDate = isValidDate($_GET['start_date'] ?? '') ? $_GET['start_date'] : date('Y-m-01');
+$endDate = isValidDate($_GET['end_date'] ?? '') ? $_GET['end_date'] : date('Y-m-d');
 
 $sql = "SELECT e.*, ec.name as category_name, u.username as created_by_user 
         FROM expenses e 
@@ -131,13 +132,13 @@ include __DIR__ . '/../../includes/header.php';
                 <label class="form-label fs-xs fw-semibold text-secondary mb-1">
                     <i class="bi bi-calendar-event me-1"></i> From Date
                 </label>
-                <input type="date" class="form-control" name="start_date" value="<?php echo $startDate; ?>">
+                <input type="date" class="form-control" name="start_date" value="<?php echo sanitize($startDate); ?>">
             </div>
             <div class="col-md-3">
                 <label class="form-label fs-xs fw-semibold text-secondary mb-1">
                     <i class="bi bi-calendar-event me-1"></i> To Date
                 </label>
-                <input type="date" class="form-control" name="end_date" value="<?php echo $endDate; ?>">
+                <input type="date" class="form-control" name="end_date" value="<?php echo sanitize($endDate); ?>">
             </div>
             <div class="col-md-3">
                 <label class="form-label fs-xs fw-semibold text-secondary mb-1">
@@ -217,7 +218,7 @@ include __DIR__ . '/../../includes/header.php';
                             <?php echo sanitize($exp['description'] ?: '-'); ?>
                         </td>
                         <td>
-                            <span class="badge bg-light text-dark border"><?php echo strtoupper($exp['payment_method']); ?></span>
+                            <span class="badge bg-light text-dark border"><?php echo sanitize(strtoupper($exp['payment_method'])); ?></span>
                         </td>
                         <td class="text-muted fs-sm">
                             <?php echo sanitize($exp['reference_number'] ?: '-'); ?>
